@@ -15,9 +15,8 @@
     "tags": [
       "SOF-ELK",
       "WordPress",
-      "Apache Logs",
-      "Web Shell",
-      "HTTP Access Logs"
+      "Apache Access Logs",
+      "Web Shell"
     ]
   },
   {
@@ -56,7 +55,6 @@
     ],
     "tags": [
       "CyberChef",
-      "CyberChef_XOR",
       "XOR",
       "Base64",
       "PowerShell"
@@ -78,7 +76,6 @@
     "tags": [
       "IconCache",
       "IconCacheReader",
-      "Windows Artifacts",
       "USB",
       "VMware Shared Folders"
     ]
