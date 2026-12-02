@@ -75,9 +75,7 @@
     ],
     "tags": [
       "IconCache",
-      "IconCacheReader",
-      "USB",
-      "VMware Shared Folders"
+      "IconCacheReader"
     ]
   }
 ]
