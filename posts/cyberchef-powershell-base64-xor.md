@@ -3,6 +3,7 @@ id: cyberchef-powershell-base64-xor
 title: "Malware Analysis Notes #01 — Decoding a PowerShell Stager with CyberChef"
 date: 2026-11-23
 tag: Malware Analysis
+tags: ["CyberChef", "CyberChef_XOR", "XOR", "Base64", "PowerShell"]
 readTime: 12
 views: 0
 private: false
