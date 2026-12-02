@@ -19,6 +19,15 @@
 .search-count{font-family:var(--font-mono);font-size:.75rem;color:var(--text-dim);margin-bottom:1.5rem}
 .tag-pill{font-family:var(--font-mono);font-size:.72rem;padding:.3rem .85rem;border-radius:20px;cursor:pointer;border:1px solid var(--border);color:var(--text-dim);background:var(--surface);transition:all .2s}
 .tag-pill:hover,.tag-pill.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.06)}
+.topic-tags{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.6rem 0 .9rem}
+.topic-tag{font-family:var(--font-mono);font-size:.68rem;line-height:1.45;padding:.22rem .55rem;border-radius:4px;border:1px solid var(--border);color:var(--text-dim);background:var(--bg2);cursor:pointer;transition:border-color .18s,color .18s,background .18s}
+.topic-tag::before{content:'#';opacity:.65;margin-right:1px}
+.topic-tag:hover,.topic-tag:focus-visible,.topic-tag.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.07)}
+.topic-tag:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.topic-filter-state{font-family:var(--font-mono);font-size:.75rem;color:var(--text-dim);margin:-.6rem 0 1rem}
+.topic-filter-state button{font:inherit;color:var(--accent);cursor:pointer;background:none;border:0;text-decoration:underline;text-underline-offset:3px}
+.post-topic-tags{margin:.65rem 0 1.2rem}
+
 .blog-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.75rem;cursor:pointer;transition:border-color .2s,transform .15s;display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:start}
 .blog-card:hover{border-color:rgba(0,212,255,.3);transform:translateX(4px)}
 .blog-card-meta{display:flex;gap:.75rem;align-items:center;margin-bottom:.65rem;flex-wrap:wrap}
@@ -110,6 +119,7 @@
         <input class="search-input" id="search" type="text" placeholder="Search posts by title, tag, or keyword..." autocomplete="off"/>
       </div>
       <div class="filter-bar" id="tag-bar"></div>
+      <div class="topic-filter-state" id="topic-filter-state" hidden></div>
       <p class="search-count" id="result-count"></p>
       <div class="blog-list" id="post-list"><div class="loading">// loading posts...</div></div>
     </div></section>
@@ -152,6 +162,7 @@
   let index = [];       // metadata from index.json
   let filtered = [];
   let activeTag = 'all';
+  let activeTopic = '';
   let sq = '';
 
   /* ── VIEWS ────────────────────────────────── */
@@ -224,6 +235,30 @@
     applyFilter();
   }
 
+  /* ── SECONDARY TOPIC TAGS ───────────────── */
+  function topicTags(p) {
+    return Array.isArray(p.tags) ? p.tags.filter(t => typeof t === 'string') : [];
+  }
+  function escapeHtml(value) {
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function renderTopicTags(p, context) {
+    return '<div class="topic-tags' + (context === 'post' ? ' post-topic-tags' : '') + '">' +
+      topicTags(p).map(t => '<button type="button" class="topic-tag' + (activeTopic === t ? ' active' : '') +
+        '" data-topic="' + escapeHtml(t) + '" onclick="event.stopPropagation();setTopic(this.dataset.topic)" aria-label="Filter articles by ' +
+        escapeHtml(t) + '">' + escapeHtml(t) + '</button>').join('') + '</div>';
+  }
+  function setTopic(topic) {
+    activeTopic = activeTopic === topic ? '' : topic;
+    if (document.getElementById('view-post').classList.contains('active')) {
+      document.getElementById('view-post').classList.remove('active');
+      document.getElementById('view-list').style.display = '';
+      window.location.hash = '';
+    }
+    applyFilter();
+    document.getElementById('search').focus();
+  }
+
   /* ── FILTER ───────────────────────────────── */
   document.getElementById('search').addEventListener('input', e => { sq = e.target.value.toLowerCase(); applyFilter(); });
 
@@ -231,12 +266,18 @@
     const visible = index.filter(p => !p.private);
     filtered = visible.filter(p => {
       const mt = activeTag === 'all' || p.tag === activeTag;
+      const mtopic = !activeTopic || topicTags(p).includes(activeTopic);
       const ms = !sq ||
         p.title.toLowerCase().includes(sq) ||
         (p.tag || '').toLowerCase().includes(sq) ||
+        topicTags(p).some(tag => tag.toLowerCase().includes(sq)) ||
         (p.excerpt || '').toLowerCase().includes(sq);
-      return mt && ms;
+      return mt && mtopic && ms;
     });
+    const state = document.getElementById('topic-filter-state');
+    state.hidden = !activeTopic;
+    state.innerHTML = activeTopic ? 'Filtering by <strong>#' + escapeHtml(activeTopic) +
+      '</strong> <button type="button" onclick="setTopic(activeTopic)">Clear tag ×</button>' : '';
     renderList();
   }
 
@@ -257,6 +298,7 @@
           <div class="blog-card-meta"><span class="post-tag">${p.tag}</span><span class="post-date">${d}</span></div>
           <h3>${p.title}</h3>
           <p>${p.excerpt || ''}</p>
+          ${renderTopicTags(p, 'card')}
           <div class="blog-card-stats"><span>⏱ ${p.readTime} min read</span><span>👁 ${v.toLocaleString()} views</span></div>
         </div>
         <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem">
@@ -286,7 +328,7 @@
     document.getElementById('post-date').textContent    = new Date(meta.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('post-rt').textContent      = meta.readTime;
     document.getElementById('post-views').textContent   = v.toLocaleString();
-    document.getElementById('post-tag-bar').innerHTML   = `<span class="post-tag">${meta.tag}</span>`;
+    document.getElementById('post-tag-bar').innerHTML   = `<span class="post-tag">${meta.tag}</span>` + renderTopicTags(meta, 'post');
 
     // Fetch the .md file
     try {
