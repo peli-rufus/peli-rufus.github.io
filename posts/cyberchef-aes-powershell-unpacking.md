@@ -3,6 +3,7 @@ id: cyberchef-aes-powershell-unpacking
 title: "Malware Analysis Notes #02 — Unpacking an AES-Protected PowerShell Payload with CyberChef"
 date: 2026-11-23
 tag: Malware Analysis
+tags: ["CyberChef", "AES-CBC", "XOR", "Base64", "PowerShell"]
 readTime: 18
 views: 0
 private: false
