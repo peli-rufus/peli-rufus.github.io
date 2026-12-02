@@ -150,7 +150,7 @@ Deletion is a plausible explanation. To establish who removed the file, or wheth
 
 So far we’ve been filtering on one PHP path. To see whether the rest of WordPress was still responding, let’s clear that path filter, widen the time window and compare resources that returned 200 earlier. Around 07:41, previously reachable WordPress resources began returning 404. Apache also reported that it could no longer locate `wp-login.php` and `wp-cron.php`. The site root still returned 200, and an internal browser retrieved `/YouShouldSeeThis.txt` at 07:46:52. Its contents are unknown. The site had changed, but we can’t attribute those changes to a particular shell command from this record.
 
-## Investigation timeline · 14 January 2021 (UTC)
+## Investigation timeline
 
 We found the shell by following a filename across two clients. Now let’s put their requests back in time order so we can see when their activity crossed paths.
 
