@@ -17,7 +17,8 @@
       "WordPress",
       "Apache Access Logs",
       "Web Shell"
-    ]
+    ],
+    "labPlatform": "Blue Team Labs Online"
   },
   {
     "id": "cyberchef-aes-powershell-unpacking",
