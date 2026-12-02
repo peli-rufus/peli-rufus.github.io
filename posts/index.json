@@ -11,6 +11,13 @@
     "related": [
       "iconcache-db-shared-folders-usb-evidence",
       "cyberchef-aes-powershell-unpacking"
+    ],
+    "tags": [
+      "SOF-ELK",
+      "WordPress",
+      "Apache Logs",
+      "Web Shell",
+      "HTTP Access Logs"
     ]
   },
   {
@@ -25,6 +32,13 @@
     "related": [
       "cyberchef-powershell-base64-xor",
       "iconcache-db-shared-folders-usb-evidence"
+    ],
+    "tags": [
+      "CyberChef",
+      "AES-CBC",
+      "XOR",
+      "Base64",
+      "PowerShell"
     ]
   },
   {
@@ -39,6 +53,13 @@
     "related": [
       "cyberchef-aes-powershell-unpacking",
       "iconcache-db-shared-folders-usb-evidence"
+    ],
+    "tags": [
+      "CyberChef",
+      "CyberChef_XOR",
+      "XOR",
+      "Base64",
+      "PowerShell"
     ]
   },
   {
@@ -53,6 +74,13 @@
     "related": [
       "cyberchef-aes-powershell-unpacking",
       "cyberchef-powershell-base64-xor"
+    ],
+    "tags": [
+      "IconCache",
+      "IconCacheReader",
+      "Windows Artifacts",
+      "USB",
+      "VMware Shared Folders"
     ]
   }
 ]
