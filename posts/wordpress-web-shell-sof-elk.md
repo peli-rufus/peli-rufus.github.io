@@ -3,7 +3,7 @@ id: wordpress-web-shell-sof-elk
 title: "Investigating a WordPress Web Shell Through Access Logs with SOF-ELK"
 date: 2026-12-02
 tag: Web Server Forensics
-tags: ["SOF-ELK", "WordPress", "Apache Logs", "Web Shell", "HTTP Access Logs"]
+tags: ["SOF-ELK", "WordPress", "Apache Access Logs", "Web Shell"]
 readTime: 13
 views: 0
 private: false
