@@ -1,5 +1,19 @@
 [
   {
+    "id": "wordpress-web-shell-sof-elk",
+    "title": "Investigating a WordPress Web Shell Through Access Logs with SOF-ELK",
+    "date": "2026-12-02",
+    "tag": "Forensics",
+    "readTime": 13,
+    "views": 0,
+    "private": false,
+    "excerpt": "Follow a failed filename lookup through Apache access logs to trace a WordPress web shell across two clients in SOF-ELK.",
+    "related": [
+      "iconcache-db-shared-folders-usb-evidence",
+      "cyberchef-aes-powershell-unpacking"
+    ]
+  },
+  {
     "id": "cyberchef-aes-powershell-unpacking",
     "title": "Malware Analysis Notes #02 — Unpacking an AES-Protected PowerShell Payload with CyberChef",
     "date": "2026-11-23",
