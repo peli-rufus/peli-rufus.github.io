@@ -63,6 +63,12 @@
 .post-meta-bar{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
 .post-meta-item{font-family:var(--font-mono);font-size:.78rem;color:var(--text-dim);display:flex;align-items:center;gap:.4rem}
 .post-meta-item b{color:var(--text-bright)}
+/* Lab origin is distinct from forensic category and technique tags. */
+.lab-platform{display:inline-flex;align-items:center;gap:.38rem;font-family:var(--font-mono);font-size:.69rem;line-height:1.5;padding:.21rem .55rem;border-radius:4px;border:1px solid var(--border);background:var(--bg2);color:var(--text-dim);max-width:100%}
+.lab-platform-icon{color:var(--accent);font-size:.8rem}
+.post-meta-item.lab-origin{gap:.45rem}
+.post-meta-item.lab-origin b{font-weight:500}
+
 .post-body{max-width:760px;margin:0 auto;padding:4rem 2rem}
 .post-body h1,.post-body h2{color:var(--text-bright);margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
 .post-body h1{font-size:1.6rem}.post-body h2{font-size:1.4rem}
@@ -164,6 +170,7 @@
         <div class="post-meta-item">📅 <b id="post-date"></b></div>
         <div class="post-meta-item">⏱ <b id="post-rt"></b> min read</div>
         <div class="post-meta-item">👁 <b id="post-views"></b> views</div>
+        <div class="post-meta-item lab-origin" id="post-lab-origin" hidden></div>
       </div>
     </div></div>
     <div class="post-body" id="post-body"><div class="loading">// loading post...</div></div>
@@ -298,6 +305,14 @@
     document.getElementById('search').focus();
   }
 
+  /* ── LAB ORIGIN ───────────────────────────── */
+  function labOrigin(p) {
+    const platform = typeof p.labPlatform === 'string' ? p.labPlatform.trim() : '';
+    if (!platform) return '';
+    return '<span class="lab-platform" title="Lab platform / source"><span class="lab-platform-icon" aria-hidden="true">◇</span><span>Lab: ' +
+      escapeHtml(platform) + '</span></span>';
+  }
+
   /* ── FILTER ───────────────────────────────── */
   document.getElementById('search').addEventListener('input', e => { sq = e.target.value.toLowerCase(); applyFilter(); });
 
@@ -335,7 +350,7 @@
       const d = new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
       return `<div class="blog-card reveal" onclick="openPost('${p.id}')">
         <div>
-          <div class="blog-card-meta"><span class="post-tag">${p.tag}</span><span class="post-date">${d}</span></div>
+          <div class="blog-card-meta"><span class="post-tag">${p.tag}</span><span class="post-date">${d}</span>${labOrigin(p)}</div>
           <h3>${p.title}</h3>
           <p>${p.excerpt || ''}</p>
           <div class="blog-card-stats"><span>⏱ ${p.readTime} min read</span><span>👁 ${v.toLocaleString()} views</span></div>
@@ -368,6 +383,9 @@
     document.getElementById('post-rt').textContent      = meta.readTime;
     document.getElementById('post-views').textContent   = v.toLocaleString();
     document.getElementById('post-tag-bar').innerHTML   = `<span class="post-tag">${escapeHtml(meta.tag)}</span>`;
+    const labEl = document.getElementById('post-lab-origin');
+    labEl.hidden = !meta.labPlatform;
+    labEl.innerHTML = labOrigin(meta);
 
     // Fetch the .md file
     try {
