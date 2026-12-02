@@ -27,25 +27,24 @@
 .topic-filter-state{font-family:var(--font-mono);font-size:.75rem;color:var(--text-dim);margin:-.6rem 0 1rem}
 .topic-filter-state button{font:inherit;color:var(--accent);cursor:pointer;background:none;border:0;text-decoration:underline;text-underline-offset:3px}
 .post-topic-tags{margin:.65rem 0 1.2rem}
-/* Article reading layout: a quiet, sticky tag rail inspired by the contents panel. */
-.post-reading-layout{display:grid;grid-template-columns:minmax(0,760px) minmax(190px,235px);justify-content:center;align-items:start;gap:2rem;max-width:1140px;margin:0 auto;padding:0 1.5rem}
-.post-reading-layout .post-body{width:100%;max-width:none;min-width:0;padding:3.25rem 0 4rem;margin:0}
-.post-tags-sidebar{position:sticky;top:calc(var(--nav-h,72px) + 1.25rem);padding-top:3.25rem;min-width:0}
-.post-tags-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.1rem;box-shadow:0 8px 28px rgba(0,0,0,.09)}
-.post-tags-title{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0 0 1rem}
-.post-tags-sidebar .topic-tags{display:flex;flex-direction:column;align-items:stretch;gap:.45rem;margin:0}
-.post-tags-sidebar .topic-tag{text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:.75rem;padding:.55rem .7rem;border-radius:6px}
+/* All Posts layout: tag index beside the article collection. */
+.posts-index-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,255px);gap:2rem;align-items:start}
+.posts-index-main{min-width:0}
+.posts-tags-sidebar{position:sticky;top:calc(var(--nav-h,72px) + 1.25rem);min-width:0}
+.posts-tags-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.1rem}
+.posts-tags-title{font-family:var(--font-mono);font-size:.76rem;letter-spacing:.06em;color:var(--accent);margin-bottom:.4rem}
+.posts-tags-subtitle{font-size:.75rem;line-height:1.6;color:var(--text-dim);margin-bottom:1rem}
+.posts-tags-sidebar .topic-tags{display:flex;flex-direction:column;align-items:stretch;gap:.45rem;margin:0}
+.posts-tags-sidebar .topic-tag{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:.5rem;white-space:normal;overflow-wrap:anywhere;font-size:.76rem;padding:.55rem .7rem;border-radius:6px}
+.topic-tag-count{font-size:.66rem;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.posts-tags-sidebar .topic-tag.active .topic-tag-count{color:var(--accent)}
 @media(max-width:900px){
-  .post-reading-layout{grid-template-columns:minmax(0,1fr);gap:0;max-width:760px;padding:0 1.5rem}
-  .post-tags-sidebar{position:static;order:0;padding-top:1.5rem}
-  .post-reading-layout .post-body{order:1;padding-top:1.5rem}
-  .post-tags-sidebar .topic-tags{flex-direction:row;flex-wrap:wrap}
-  .post-tags-sidebar .topic-tag{width:auto}
-  .post-tags-panel{padding:1rem}
-  .post-tags-title{margin-bottom:.6rem}
+  .posts-index-layout{grid-template-columns:minmax(0,1fr);gap:1.5rem}
+  .posts-tags-sidebar{position:static;grid-row:1}
+  .posts-tags-panel{padding:1rem}
+  .posts-tags-sidebar .topic-tags{flex-direction:row;flex-wrap:wrap;gap:.4rem}
+  .posts-tags-sidebar .topic-tag{display:inline-flex;width:auto}
 }
-
-
 .blog-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.75rem;cursor:pointer;transition:border-color .2s,transform .15s;display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:start}
 .blog-card:hover{border-color:rgba(0,212,255,.3);transform:translateX(4px)}
 .blog-card-meta{display:flex;gap:.75rem;align-items:center;margin-bottom:.65rem;flex-wrap:wrap}
@@ -137,9 +136,20 @@
         <input class="search-input" id="search" type="text" placeholder="Search posts by title, tag, or keyword..." autocomplete="off"/>
       </div>
       <div class="filter-bar" id="tag-bar"></div>
-      <div class="topic-filter-state" id="topic-filter-state" hidden></div>
-      <p class="search-count" id="result-count"></p>
-      <div class="blog-list" id="post-list"><div class="loading">// loading posts...</div></div>
+      <div class="posts-index-layout">
+        <div class="posts-index-main">
+          <div class="topic-filter-state" id="topic-filter-state" hidden></div>
+          <p class="search-count" id="result-count"></p>
+          <div class="blog-list" id="post-list"><div class="loading">// loading posts...</div></div>
+        </div>
+        <aside class="posts-tags-sidebar" aria-label="Filter posts by topic">
+          <div class="posts-tags-panel">
+            <h2 class="posts-tags-title">Browse tags</h2>
+            <p class="posts-tags-subtitle">Tools, artifacts &amp; techniques</p>
+            <div class="topic-tags" id="all-posts-topic-list"></div>
+          </div>
+        </aside>
+      </div>
     </div></section>
   </div>
 
@@ -156,15 +166,7 @@
         <div class="post-meta-item">👁 <b id="post-views"></b> views</div>
       </div>
     </div></div>
-    <div class="post-reading-layout">
-      <div class="post-body" id="post-body"><div class="loading">// loading post...</div></div>
-      <aside class="post-tags-sidebar" aria-label="Article tags">
-        <div class="post-tags-panel">
-          <h2 class="post-tags-title">Article tags</h2>
-          <div id="post-topic-list"></div>
-        </div>
-      </aside>
-    </div>
+    <div class="post-body" id="post-body"><div class="loading">// loading post...</div></div>
     <div class="related-section" id="related-section"></div>
   </div>
 
@@ -274,6 +276,17 @@
         '" data-topic="' + escapeHtml(t) + '" onclick="event.stopPropagation();setTopic(this.dataset.topic)" aria-label="Filter articles by ' +
         escapeHtml(t) + '">' + escapeHtml(t) + '</button>').join('') + '</div>';
   }
+  function renderTopicSidebar() {
+    const counts = new Map();
+    index.filter(p => !p.private).forEach(p => topicTags(p).forEach(tag => counts.set(tag, (counts.get(tag) || 0) + 1)));
+    const tags = [...counts.keys()].sort((a, b) => a.localeCompare(b));
+    document.getElementById('all-posts-topic-list').innerHTML = tags.map(t =>
+      '<button type="button" class="topic-tag' + (activeTopic === t ? ' active' : '') +
+      '" data-topic="' + escapeHtml(t) + '" aria-pressed="' + (activeTopic === t) +
+      '" onclick="setTopic(this.dataset.topic)"><span>#' + escapeHtml(t) +
+      '</span><span class="topic-tag-count">' + counts.get(t) + '</span></button>'
+    ).join('');
+  }
   function setTopic(topic) {
     activeTopic = activeTopic === topic ? '' : topic;
     if (document.getElementById('view-post').classList.contains('active')) {
@@ -304,6 +317,7 @@
     state.hidden = !activeTopic;
     state.innerHTML = activeTopic ? 'Filtering by <strong>#' + escapeHtml(activeTopic) +
       '</strong> <button type="button" onclick="setTopic(activeTopic)">Clear tag ×</button>' : '';
+    renderTopicSidebar();
     renderList();
   }
 
@@ -324,7 +338,6 @@
           <div class="blog-card-meta"><span class="post-tag">${p.tag}</span><span class="post-date">${d}</span></div>
           <h3>${p.title}</h3>
           <p>${p.excerpt || ''}</p>
-          ${renderTopicTags(p, 'card')}
           <div class="blog-card-stats"><span>⏱ ${p.readTime} min read</span><span>👁 ${v.toLocaleString()} views</span></div>
         </div>
         <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem">
@@ -355,7 +368,6 @@
     document.getElementById('post-rt').textContent      = meta.readTime;
     document.getElementById('post-views').textContent   = v.toLocaleString();
     document.getElementById('post-tag-bar').innerHTML   = `<span class="post-tag">${escapeHtml(meta.tag)}</span>`;
-    document.getElementById('post-topic-list').innerHTML = renderTopicTags(meta, 'post');
 
     // Fetch the .md file
     try {
