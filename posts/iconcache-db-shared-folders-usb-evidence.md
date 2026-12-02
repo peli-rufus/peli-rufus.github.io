@@ -2,7 +2,7 @@
 id: iconcache-db-shared-folders-usb-evidence
 title: "IconCache.db Forensics: Finding What Users Touched, Even After It's Gone"
 date: 2026-07-21
-tag: Forensics
+tag: Windows Forensics
 readTime: 16
 views: 0
 private: false
