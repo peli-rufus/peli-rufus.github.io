@@ -10,7 +10,29 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=fieldnotes-20261202">
+  <style>
+    /* Home Field Notes: three equal article cards, no featured spanning. */
+    #field-notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: auto;
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+    #field-notes-grid > .post-card { grid-row: auto; min-width: 0; }
+    #field-notes-grid .post-card-inner { padding: 1.5rem; min-height: 100%; }
+    #field-notes-grid .post-card h3,
+    #field-notes-grid .post-card p { flex-grow: 0; overflow-wrap: break-word; }
+    #field-notes-grid .post-card p { line-height: 1.65; }
+    #field-notes-grid .post-meta { flex-wrap: wrap; gap: .5rem .85rem; }
+    @media (max-width: 1100px) {
+      #field-notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      #field-notes-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
   <style>
     /* Cert cards as links */
     a.cert-card {
@@ -131,7 +153,7 @@
       </div>
       <div class="posts-grid" id="field-notes-grid">
         <!-- Skeletons while loading -->
-        <div class="post-card featured skeleton post-card-skeleton"></div>
+        <div class="post-card skeleton post-card-skeleton"></div>
         <div class="post-card skeleton post-card-skeleton"></div>
         <div class="post-card skeleton post-card-skeleton"></div>
       </div>
@@ -290,8 +312,7 @@
 
       grid.innerHTML = latest.map((p, i) => {
         const d = new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        const featured = i === 0 ? 'featured' : '';
-        return `<article class="post-card ${featured}">
+        return `<article class="post-card">
           <div class="post-card-inner">
             <div class="post-meta">
               <span class="post-tag">${p.tag}</span>
@@ -309,7 +330,7 @@
     } catch {
       // Fallback if fetch fails (e.g. opened as file://)
       grid.innerHTML = `
-        <article class="post-card featured">
+        <article class="post-card">
           <div class="post-card-inner">
             <div class="post-meta"><span class="post-tag">Forensics</span></div>
             <h3><a href="articles.html">Read the latest write-ups</a></h3>
