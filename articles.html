@@ -27,6 +27,24 @@
 .topic-filter-state{font-family:var(--font-mono);font-size:.75rem;color:var(--text-dim);margin:-.6rem 0 1rem}
 .topic-filter-state button{font:inherit;color:var(--accent);cursor:pointer;background:none;border:0;text-decoration:underline;text-underline-offset:3px}
 .post-topic-tags{margin:.65rem 0 1.2rem}
+/* Article reading layout: a quiet, sticky tag rail inspired by the contents panel. */
+.post-reading-layout{display:grid;grid-template-columns:minmax(0,760px) minmax(190px,235px);justify-content:center;align-items:start;gap:2rem;max-width:1140px;margin:0 auto;padding:0 1.5rem}
+.post-reading-layout .post-body{width:100%;max-width:none;min-width:0;padding:3.25rem 0 4rem;margin:0}
+.post-tags-sidebar{position:sticky;top:calc(var(--nav-h,72px) + 1.25rem);padding-top:3.25rem;min-width:0}
+.post-tags-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.1rem;box-shadow:0 8px 28px rgba(0,0,0,.09)}
+.post-tags-title{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0 0 1rem}
+.post-tags-sidebar .topic-tags{display:flex;flex-direction:column;align-items:stretch;gap:.45rem;margin:0}
+.post-tags-sidebar .topic-tag{text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:.75rem;padding:.55rem .7rem;border-radius:6px}
+@media(max-width:900px){
+  .post-reading-layout{grid-template-columns:minmax(0,1fr);gap:0;max-width:760px;padding:0 1.5rem}
+  .post-tags-sidebar{position:static;order:0;padding-top:1.5rem}
+  .post-reading-layout .post-body{order:1;padding-top:1.5rem}
+  .post-tags-sidebar .topic-tags{flex-direction:row;flex-wrap:wrap}
+  .post-tags-sidebar .topic-tag{width:auto}
+  .post-tags-panel{padding:1rem}
+  .post-tags-title{margin-bottom:.6rem}
+}
+
 
 .blog-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.75rem;cursor:pointer;transition:border-color .2s,transform .15s;display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:start}
 .blog-card:hover{border-color:rgba(0,212,255,.3);transform:translateX(4px)}
@@ -138,7 +156,15 @@
         <div class="post-meta-item">👁 <b id="post-views"></b> views</div>
       </div>
     </div></div>
-    <div class="post-body" id="post-body"><div class="loading">// loading post...</div></div>
+    <div class="post-reading-layout">
+      <div class="post-body" id="post-body"><div class="loading">// loading post...</div></div>
+      <aside class="post-tags-sidebar" aria-label="Article tags">
+        <div class="post-tags-panel">
+          <h2 class="post-tags-title">Article tags</h2>
+          <div id="post-topic-list"></div>
+        </div>
+      </aside>
+    </div>
     <div class="related-section" id="related-section"></div>
   </div>
 
@@ -328,7 +354,8 @@
     document.getElementById('post-date').textContent    = new Date(meta.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     document.getElementById('post-rt').textContent      = meta.readTime;
     document.getElementById('post-views').textContent   = v.toLocaleString();
-    document.getElementById('post-tag-bar').innerHTML   = `<span class="post-tag">${meta.tag}</span>` + renderTopicTags(meta, 'post');
+    document.getElementById('post-tag-bar').innerHTML   = `<span class="post-tag">${escapeHtml(meta.tag)}</span>`;
+    document.getElementById('post-topic-list').innerHTML = renderTopicTags(meta, 'post');
 
     // Fetch the .md file
     try {
