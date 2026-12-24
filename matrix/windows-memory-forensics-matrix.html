@@ -255,7 +255,7 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
 <!-- Audited against Volatility 3 documentation (November 2026).
      Reference: https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.html
      CLI: https://github.com/volatilityfoundation/volatility3/blob/develop/doc/source/vol-cli.rst
-     Commands may vary by installed version; verify with vol.py --help and <plugin> --help. -->
+     Commands may vary by installed version; verify with vol3 --help and <plugin> --help. -->
 <!-- ═══ TAB 1: ARTIFACT MATRIX ═══ -->
 <div id="tab-matrix" class="tab-panel active">
   <div class="matrix-controls">
@@ -279,7 +279,7 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
       </div>
     </details>
   </div>
-  <div class="matrix-controls" style="font-size:11px;line-height:1.6;color:var(--text2)">Reference validated against the <a href="https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.html" target="_blank" rel="noopener" style="color:var(--accent)">Official Volatility 3 plugin reference</a> and <a href="https://github.com/volatilityfoundation/volatility3/blob/develop/doc/source/vol-cli.rst" target="_blank" rel="noopener" style="color:var(--accent)">CLI documentation</a>. Plugin support varies by installed version; always check <code>vol.py --help</code> and plugin-specific <code>--help</code>. Findings are leads, not standalone proof of compromise.</div>
+  <div class="matrix-controls" style="font-size:11px;line-height:1.6;color:var(--text2)">Reference validated against the <a href="https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.html" target="_blank" rel="noopener" style="color:var(--accent)">Official Volatility 3 plugin reference</a> and <a href="https://github.com/volatilityfoundation/volatility3/blob/develop/doc/source/vol-cli.rst" target="_blank" rel="noopener" style="color:var(--accent)">CLI documentation</a>. Plugin support varies by installed version; always check <code>vol3 --help</code> and plugin-specific <code>--help</code>. Findings are leads, not standalone proof of compromise.</div>
   <div class="legend">
     <span>Forensic value:</span>
     <span class="legend-item"><span class="dot" style="background:#1D9E75"></span>Excellent</span>
@@ -315,7 +315,7 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
 <div id="tab-methodology" class="tab-panel">
 <div class="content-page">
   <h2>Memory Analysis Methodology</h2>
-  <p class="page-sub">A structured 8-phase approach for analysing a Windows memory dump. Click any phase to expand commands and hunting notes. Base syntax: <span class="mono-inline">vol.py -f memory.dmp &lt;plugin&gt;</span></p>
+  <p class="page-sub">A structured 8-phase approach for analysing a Windows memory dump. Click any phase to expand commands and hunting notes. Base syntax: <span class="mono-inline">vol3 -f memory.dmp &lt;plugin&gt;</span></p>
 
   <div class="phase-list">
 
@@ -330,11 +330,11 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
         <div class="cmd-block">
           <div class="cmd-block-label">Image identification</div>
           <code class="cmd-comment"># Kernel OS metadata and architecture where recoverable; validate against acquisition context</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.info</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.info</code>
           <code class="cmd-comment"># Inspect virtual-to-physical mappings; this is NOT a dump completeness or integrity test</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.memmap.Memmap</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.memmap.Memmap</code>
           <code class="cmd-comment"># Banner scan may provide hints, but Windows kernel symbols are usually resolved using PDB information</code>
-          <code class="cmd-line">vol.py -f memory.dmp banners.Banners</code>
+          <code class="cmd-line">vol3 -f memory.dmp banners.Banners</code>
         </div>
         <ul class="hunt-list">
           <li>Confirm kernel version matches expected build for the target environment</li>
@@ -355,21 +355,21 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
         <div class="cmd-block">
           <div class="cmd-block-label">Process enumeration</div>
           <code class="cmd-comment"># Official EPROCESS linked list — what Windows knows about</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.pslist.PsList</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.pslist.PsList</code>
           <code class="cmd-comment"># Hierarchical parent/child tree — spot wrong-parent processes</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.pstree</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.pstree</code>
           <code class="cmd-comment"># Raw pool tag scan — catches unlinked/hidden processes (rootkits)</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.psscan.PsScan</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.psscan.PsScan</code>
           <code class="cmd-comment"># Full command lines per process — catches cleared args, LOLBin abuse</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.cmdline.CmdLine</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.cmdline.CmdLine</code>
           <code class="cmd-comment"># Scoped to a specific PID</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.cmdline.CmdLine --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.cmdline.CmdLine --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># Process token privileges — SeDebugPrivilege in unexpected process = red flag</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.privileges.Privs --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.privileges.Privs --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># SIDs per process — spot SYSTEM SID in non-admin process (getsids IS in Vol3)</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.getsids.GetSIDs --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.getsids.GetSIDs --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># Multi-method process view — best for hiding detection</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.malware.psxview.PsXView</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.malware.psxview.PsXView</code>
         </div>
         <ul class="hunt-list">
           <li>Diff pslist vs psscan — any PID in psscan missing from pslist has been DKOM-unlinked (rootkit)</li>
@@ -393,20 +393,20 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
         <div class="cmd-block">
           <div class="cmd-block-label">Per-process investigation</div>
           <code class="cmd-comment"># DLLs from PEB InLoadOrder list — baseline view</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.dlllist.DllList --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.dlllist.DllList --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># ldrmodules IS in Vol3 — compares 3 PEB loader lists to find hidden/unlinked DLLs</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.malware.ldrmodules.LdrModules --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.malware.ldrmodules.LdrModules --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># FALSE in InLoad/InMem/InInit for a mapped region = reflective injection or hidden DLL</code>
           <code class="cmd-comment"># Open handles — files, registry keys, mutexes, named pipes, events</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.handles.Handles --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.handles.Handles --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># All handles across all processes (broader triage pass)</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.handles.Handles</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.handles.Handles</code>
           <code class="cmd-comment"># Thread list — start addresses outside known modules = injection</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.threads.Threads --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.threads.Threads --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># Environment variables — staging paths, injected variables</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.envars --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.envars --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># Dump process executable to disk for static/AV analysis</code>
-          <code class="cmd-line">vol.py -o ./dumps/ -f memory.dmp windows.dumpfiles.DumpFiles --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -o ./dumps/ -f memory.dmp windows.dumpfiles.DumpFiles --pid &lt;PID&gt;</code>
         </div>
         <ul class="hunt-list">
           <li>Mutex names are malware family fingerprints — search any unusual mutex name immediately</li>
@@ -430,23 +430,23 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
           <div class="cmd-block-label">Injection detection</div>
           <code class="cmd-comment"># Find RWX memory not backed by a file — primary injection detection</code>
           <code class="cmd-comment"># Volatility 3 v2.8.0 syntax. If help lists windows.malware.malfind.Malfind, use that name instead.</code>
-      <code class="cmd-line">vol.py -f memory.dmp windows.malfind.Malfind</code>
+      <code class="cmd-line">vol3 -f memory.dmp windows.malfind.Malfind</code>
           <code class="cmd-comment"># Scoped to one process</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.malfind.Malfind --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.malfind.Malfind --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># Dump all flagged regions for YARA/sandbox/reverse engineering</code>
-          <code class="cmd-line">vol.py -o ./malfind_dumps/ -f memory.dmp windows.malfind.Malfind --dump</code>
+          <code class="cmd-line">vol3 -o ./malfind_dumps/ -f memory.dmp windows.malfind.Malfind --dump</code>
           <code class="cmd-comment"># Direct hollowing detection</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.malware.hollowprocesses.HollowProcesses</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.malware.hollowprocesses.HollowProcesses</code>
           <code class="cmd-comment"># Full VAD tree — complete virtual memory map for a process</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.vadinfo.VadInfo --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.vadinfo.VadInfo --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># YARA scan against a specific process's VAD regions</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.vadyarascan --pid &lt;PID&gt; --yara-file rules.yar</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.vadyarascan --pid &lt;PID&gt; --yara-file rules.yar</code>
           <code class="cmd-comment"># YARA scan across the entire memory image</code>
-          <code class="cmd-line">vol.py -f memory.dmp yarascan.YaraScan --yara-file /opt/rules/malware.yar</code>
+          <code class="cmd-line">vol3 -f memory.dmp yarascan.YaraScan --yara-file /opt/rules/malware.yar</code>
           <code class="cmd-comment"># SSDT hooks — syscall table tampering indicating kernel rootkit</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.ssdt</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.ssdt</code>
           <code class="cmd-comment"># Kernel callbacks — registered notification routines (persistence/monitoring)</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.callbacks</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.callbacks</code>
         </div>
         <ul class="hunt-list">
           <li>RWX (read-write-execute) regions not mapped to a file on disk = almost always malicious</li>
@@ -469,11 +469,11 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
         <div class="cmd-block">
           <div class="cmd-block-label">Network connections</div>
           <code class="cmd-comment"># Active TCP/UDP connections and listeners via TCPv4/v6 structures</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.netstat.NetStat</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.netstat.NetStat</code>
           <code class="cmd-comment"># Pool scan — catches recently closed connections kernel hasn't freed yet</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.netscan.NetScan</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.netscan.NetScan</code>
           <code class="cmd-comment"># Dump DNS client svchost memory to extract cached domain fragments</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.memmap.Memmap --dump --pid &lt;DNS_svchost_PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.memmap.Memmap --dump --pid &lt;DNS_svchost_PID&gt;</code>
           <code class="cmd-comment"># Then extract domain strings from the dump</code>
           <code class="cmd-comment"># strings pid.&lt;PID&gt;.dmp | grep -iE '\.[a-z]{2,6}$' | sort -u &gt; domains.txt</code>
         </div>
@@ -499,23 +499,23 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
         <div class="cmd-block">
           <div class="cmd-block-label">Registry persistence analysis</div>
           <code class="cmd-comment"># List all registry hives loaded in memory</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.registry.hivelist</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.registry.hivelist</code>
           <code class="cmd-comment"># HKCU Run key — user-level autorun (most common malware persistence)</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.registry.printkey \
+          <code class="cmd-line">vol3 -f memory.dmp windows.registry.printkey \
   --key "SOFTWARE\Microsoft\Windows\CurrentVersion\Run"</code>
           <code class="cmd-comment"># RunOnce — executes once at next logon then self-deletes</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.registry.printkey \
+          <code class="cmd-line">vol3 -f memory.dmp windows.registry.printkey \
   --key "SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce"</code>
           <code class="cmd-comment"># Services key — all installed services including hidden ones</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.registry.printkey \
+          <code class="cmd-line">vol3 -f memory.dmp windows.registry.printkey \
   --key "SYSTEM\CurrentControlSet\Services"</code>
           <code class="cmd-comment"># Scan all service objects in memory pool (catches hidden services)</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.svcscan.SvcScan</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.svcscan.SvcScan</code>
           <code class="cmd-comment"># UserAssist — GUI program execution history (ROT13 encoded subkeys)</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.registry.printkey \
+          <code class="cmd-line">vol3 -f memory.dmp windows.registry.printkey \
   --key "SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\UserAssist"</code>
           <code class="cmd-comment"># AppCompat ShimCache — execution evidence including deleted files</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.registry.printkey \
+          <code class="cmd-line">vol3 -f memory.dmp windows.registry.printkey \
   --key "SYSTEM\CurrentControlSet\Control\Session Manager\AppCompatCache"</code>
         </div>
         <ul class="hunt-list">
@@ -540,28 +540,28 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
         <div class="cmd-block">
           <div class="cmd-block-label">Credential artifacts</div>
           <code class="cmd-comment"># Recover local SAM account hashes from registry hives where present; not arbitrary domain credentials or LSASS contents</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.registry.hashdump.Hashdump</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.registry.hashdump.Hashdump</code>
           <code class="cmd-comment"># Recover stored LSA secrets when required registry hives are present; cached domain hashes use cachedump</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.registry.lsadump.Lsadump</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.registry.lsadump.Lsadump</code>
           <code class="cmd-comment"># Cached domain credentials ($DCC2 hashes)</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.registry.cachedump.Cachedump</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.registry.cachedump.Cachedump</code>
           <code class="cmd-comment"># Find lsass PID for process dump</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.pslist.PsList | grep lsass</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.pslist.PsList | grep lsass</code>
           <code class="cmd-comment"># Extract mapped LSASS process pages for specialist offline analysis (not a Windows minidump)</code>
-          <code class="cmd-line">vol.py -o ./lsass_dump/ -f memory.dmp windows.memmap.Memmap --dump --pid &lt;lsass_PID&gt;</code>
+          <code class="cmd-line">vol3 -o ./lsass_dump/ -f memory.dmp windows.memmap.Memmap --dump --pid &lt;lsass_PID&gt;</code>
           <code class="cmd-comment"># Mimikatz minidump workflows require a compatible Windows minidump, not a raw Volatility memmap dump</code>
           <code class="cmd-comment"># Example for a separately acquired compatible minidump ONLY: sekurlsa::minidump lsass.dmp</code>
           <code class="cmd-comment"># Ticket extraction is format/tool dependent; do not assume memmap output is compatible</code>
           <code class="cmd-comment"># Ticket analysis requires an appropriate acquisition and parser; preserve access controls</code>
           <code class="cmd-comment"># Clipboard — credentials, sensitive data, staged exfil content</code>
           <code class="cmd-comment"># No native clipboard plugin in Vol3 — dump the process owning the clipboard</code>
-          <code class="cmd-line">vol.py -o ./clip_dump/ -f memory.dmp windows.memmap.Memmap --dump --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -o ./clip_dump/ -f memory.dmp windows.memmap.Memmap --dump --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># Extract clipboard strings from process dump</code>
           <code class="cmd-line">strings -el ./clip_dump/*.dmp | grep -iE ".{8,}" &gt; clipboard_strings.txt</code>
           <code class="cmd-comment"># Console buffers may contain a subset of commands; do not assume completeness in cmd.exe</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.consoles.Consoles</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.consoles.Consoles</code>
           <code class="cmd-comment"># Active logon sessions</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.sessions.Sessions</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.sessions.Sessions</code>
         </div>
         <ul class="hunt-list">
           <li>Unusually long Kerberos ticket lifetimes can merit investigation, but are not proof of a Golden Ticket or domain compromise</li>
@@ -584,18 +584,18 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
         <div class="cmd-block">
           <div class="cmd-block-label">Artifact extraction and enrichment</div>
           <code class="cmd-comment"># Extract recoverable cached file content represented by FILE_OBJECTs; not all cached files are guaranteed</code>
-          <code class="cmd-line">vol.py -o ./cached_files/ -f memory.dmp windows.dumpfiles.DumpFiles</code>
+          <code class="cmd-line">vol3 -o ./cached_files/ -f memory.dmp windows.dumpfiles.DumpFiles</code>
           <code class="cmd-comment"># Extract recoverable mapped process pages (not a standard Windows minidump)</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.memmap.Memmap --dump --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.memmap.Memmap --dump --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># Dump malfind-flagged regions — unpacked malware, shellcode</code>
-          <code class="cmd-line">vol.py -o ./injected/ -f memory.dmp windows.malfind.Malfind --dump</code>
+          <code class="cmd-line">vol3 -o ./injected/ -f memory.dmp windows.malfind.Malfind --dump</code>
           <code class="cmd-comment"># Scan entire image with YARA ruleset (Elastic, Signature-Base, custom)</code>
-          <code class="cmd-line">vol.py -f memory.dmp yarascan.YaraScan --yara-file /opt/rules/malware.yar</code>
+          <code class="cmd-line">vol3 -f memory.dmp yarascan.YaraScan --yara-file /opt/rules/malware.yar</code>
           <code class="cmd-comment"># File object scan — everything with an open file object in memory</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.filescan.FileScan</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.filescan.FileScan</code>
           <code class="cmd-comment"># Kernel driver pool scan — diff with modules to find hidden drivers</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.driverscan.DriverScan</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.modules.Modules</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.driverscan.DriverScan</code>
+          <code class="cmd-line">vol3 -f memory.dmp windows.modules.Modules</code>
           <code class="cmd-comment"># Raw string extraction can yield candidate strings; validate offsets, process context and encoding</code>
           <code class="cmd-comment"># strings -el memory.dmp | grep -iE 'https?://|\\[A-Za-z]|HKEY' &gt; strings_out.txt</code>
           <code class="cmd-comment"># Bulk IOC extraction (emails, URLs, IPs, domains, credit cards)</code>
@@ -806,342 +806,342 @@ const QUAL = {
 const DATA = [
   // ── PROCESS ──
   {art:"Process list (pslist)",desc:"Active EPROCESS linked-list traversal; not equivalent to Task Manager enumeration",cat:"Process",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.pslist","vol.py -f memory.dmp windows.pstree"],
+   cmds:["vol3 -f memory.dmp windows.pslist","vol3 -f memory.dmp windows.pstree"],
    iocs:["Misspelled legit names (svch0st, lssas)","Processes running from wrong paths","Multiple lsass/csrss instances","Unexpected parent-child (Word→cmd)"],
    src:"Task Manager (spoofable)"},
   {art:"Hidden processes (psscan)",desc:"Pool scan can find active, exited, stale or unlinked EPROCESS objects",cat:"Process",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.psscan","# Investigate psscan/pslist differences: exited objects and scan artifacts are alternatives to DKOM"],
+   cmds:["vol3 -f memory.dmp windows.psscan","# Investigate psscan/pslist differences: exited objects and scan artifacts are alternatives to DKOM"],
    iocs:["PID in psscan missing from pslist","Timestomped creation times","No visible parent process"],
    src:"None — memory only"},
   {art:"Multi-method process view (psxview)",desc:"Compares 4+ process enumeration methods to spot hiding",cat:"Process",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.malware.psxview.PsXView","vol.py -f memory.dmp windows.psxview"],
+   cmds:["vol3 -f memory.dmp windows.malware.psxview.PsXView","vol3 -f memory.dmp windows.psxview"],
    iocs:["Enumeration mismatch is an investigative lead, not proof of deliberate hiding","Discrepancy between pslist/psscan/handles/sessions","Possible DKOM tampering only after ruling out exited processes and parsing issues"],
    src:"Memory enumeration cross-check; investigate mismatches before concluding hiding"},
   {art:"Process command line",desc:"Command-line parameters recovered from process memory when still available; may be modified or missing",cat:"Process",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.cmdline","vol.py -f memory.dmp windows.cmdline --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.cmdline","vol3 -f memory.dmp windows.cmdline --pid <PID>"],
    iocs:["Encoded PowerShell (-enc, -EncodedCommand)","LOLBin abuse (certutil, mshta, regsvr32, wscript)","Download cradles (IEX, DownloadString)","Double-extension files (invoice.pdf.exe)"],
    src:"Event ID 4688 (partial)"},
   {art:"Process environment vars",desc:"Full env block per process — %TEMP%, %APPDATA%, PATH",cat:"Process",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.envars","vol.py -f memory.dmp windows.envars --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.envars","vol3 -f memory.dmp windows.envars --pid <PID>"],
    iocs:["Unusual USERPROFILE or TEMP paths","Malware staging directories in PATH","Injected environment entries"],
    src:"None — memory only"},
   {art:"Process SIDs (getsids)",desc:"SIDs associated with each process token",cat:"Process",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.getsids.GetSIDs","vol.py -f memory.dmp windows.getsids.GetSIDs --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.getsids.GetSIDs","vol3 -f memory.dmp windows.getsids.GetSIDs --pid <PID>"],
    iocs:["Non-admin process with SYSTEM SID (S-1-5-18)","Privilege escalation — unexpected high-priv SID","Service SIDs in interactive user processes"],
    src:"None — memory only"},
   {art:"Process token privileges",desc:"Privilege set held by each process token",cat:"Process",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.privileges.Privs","vol.py -f memory.dmp windows.privileges.Privs --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.privileges.Privs","vol3 -f memory.dmp windows.privileges.Privs --pid <PID>"],
    iocs:["SeDebugPrivilege in an unexpected process merits review; token privilege alone does not prove credential access","SeImpersonatePrivilege abuse (token theft)","SeLoadDriverPrivilege = driver install capability"],
    src:"None — memory only"},
   {art:"Process handles",desc:"Open handles: files, registry, mutexes, events, pipes",cat:"Process",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.handles","vol.py -f memory.dmp windows.handles --pid <PID>","vol.py -f memory.dmp windows.mutantscan.MutantScan"],
+   cmds:["vol3 -f memory.dmp windows.handles","vol3 -f memory.dmp windows.handles --pid <PID>","vol3 -f memory.dmp windows.mutantscan.MutantScan"],
    iocs:["Mutex names matching malware families","Open handles to lsass.exe from non-system process","Named pipe C2 channels","Unusual file paths held open"],
    src:"None — memory only"},
   {art:"Thread list",desc:"Active threads per process with start addresses",cat:"Process",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.threads.Threads --pid <PID>","vol.py -f memory.dmp windows.thrdscan.ThrdScan","vol.py -f memory.dmp windows.malware.suspicious_threads.SuspiciousThreads"],
+   cmds:["vol3 -f memory.dmp windows.threads.Threads --pid <PID>","vol3 -f memory.dmp windows.thrdscan.ThrdScan","vol3 -f memory.dmp windows.malware.suspicious_threads.SuspiciousThreads"],
    iocs:["Thread start address in private/unbacked memory","Suspicious thread start addresses may indicate injection; technique attribution requires corroboration","Suspicious thread start address outside any module"],
    src:"None — memory only"},
   {art:"PEB masquerade detection",desc:"Compares process identity metadata to flag potential masquerading",cat:"Process",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.malware.pebmasquerade.PebMasquerade"],
+   cmds:["vol3 -f memory.dmp windows.malware.pebmasquerade.PebMasquerade"],
    iocs:["EPROCESS name differs from PEB ImagePathName","Malware impersonating svchost/lsass by manipulating PEB","Process with inconsistent name fields"],
    src:"None — memory only"},
   // ── INJECTION ──
   {art:"Code injection (malfind)",desc:"Private executable memory not backed by a file on disk",cat:"Injection",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.malfind.Malfind","vol.py -f memory.dmp windows.malfind.Malfind --pid <PID>","vol.py -o ./malfind_dumps/ -f memory.dmp windows.malfind.Malfind --dump"],
+   cmds:["vol3 -f memory.dmp windows.malfind.Malfind","vol3 -f memory.dmp windows.malfind.Malfind --pid <PID>","vol3 -o ./malfind_dumps/ -f memory.dmp windows.malfind.Malfind --dump"],
    iocs:["MZ/PE header in private RWX region","Shellcode NOP sleds or int3 patterns","RWX memory absent from dlllist and vadinfo file backing","Process hollowing — private executable at module base address"],
    src:"None — memory only (irreplaceable)"},
   {art:"Process hollowing detection",desc:"Heuristic detection of possible process hollowing; requires validation",cat:"Injection",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.malware.hollowprocesses.HollowProcesses"],
+   cmds:["vol3 -f memory.dmp windows.malware.hollowprocesses.HollowProcesses"],
    iocs:["Legitimate process image replaced with injected PE","VAD shows private executable where mapped image expected","Discrepancy between on-disk and in-memory PE content"],
    src:"None — memory only"},
   {art:"Process ghosting detection",desc:"Looks for process-ghosting indicators; findings require contextual validation",cat:"Injection",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.malware.processghosting.ProcessGhosting"],
+   cmds:["vol3 -f memory.dmp windows.malware.processghosting.ProcessGhosting"],
    iocs:["DeletePending bit set on process FILE_OBJECT","FILE_OBJECT pointer set to 0","VADs marked DeleteOnClose — evasion of AV scanning"],
    src:"None — memory only"},
   {art:"VAD tree (vadinfo)",desc:"Enumerates recoverable virtual address descriptors; may omit unavailable regions",cat:"Injection",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.vadinfo.VadInfo","vol.py -f memory.dmp windows.vadinfo.VadInfo --pid <PID>","vol.py -f memory.dmp windows.vadwalk.VadWalk --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.vadinfo.VadInfo","vol3 -f memory.dmp windows.vadinfo.VadInfo --pid <PID>","vol3 -f memory.dmp windows.vadwalk.VadWalk --pid <PID>"],
    iocs:["Private executable VAD regions not backed by file","MZ headers at start of private regions","RWX page permissions in private regions","Large committed private sections"],
    src:"None — memory only"},
   {art:"LDR modules (ldrmodules)",desc:"Compares PEB loader lists with mapped image metadata to flag discrepancies",cat:"Injection",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.malware.ldrmodules.LdrModules","vol.py -f memory.dmp windows.malware.ldrmodules.LdrModules --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.malware.ldrmodules.LdrModules","vol3 -f memory.dmp windows.malware.ldrmodules.LdrModules --pid <PID>"],
    iocs:["VAD image with inconsistent PEB loader-list membership warrants inspection; not proof of reflective loading","Mapped image absent from PEB lists may be suspicious, stale or intentionally unlinked","Discrepancy between any two loader lists"],
    src:"None — memory only"},
   {art:"Loaded DLLs (dlllist)",desc:"DLLs from PEB InLoadOrder list per process",cat:"Injection",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.dlllist.DllList","vol.py -f memory.dmp windows.dlllist.DllList --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.dlllist.DllList","vol3 -f memory.dmp windows.dlllist.DllList --pid <PID>"],
    iocs:["DLLs loaded from temp/appdata/ProgramData","Unusual DLL metadata or missing path — verify loading mechanism","Known-bad DLL names","Unsigned DLL in signed process space"],
    src:"Disk (partial) — use ldrmodules for hidden DLL detection"},
   {art:"IAT inspection",desc:"Extract Import Address Table to identify API usage",cat:"Injection",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.iat.IAT --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.iat.IAT --pid <PID>"],
    iocs:["Import table references to memory/thread APIs are leads; imports do not establish the APIs were invoked","APIs inconsistent with stated process purpose","Hooked IAT entries — address outside module range"],
    src:"None — memory only"},
   {art:"Unhooked syscall detection",desc:"Detects hooked ntdll stubs and direct/indirect syscall abuse",cat:"Injection",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.malware.unhooked_system_calls.UnhookedSystemCalls","vol.py -f memory.dmp windows.malware.direct_system_calls.DirectSystemCalls","vol.py -f memory.dmp windows.malware.indirect_system_calls.IndirectSystemCalls"],
+   cmds:["vol3 -f memory.dmp windows.malware.unhooked_system_calls.UnhookedSystemCalls","vol3 -f memory.dmp windows.malware.direct_system_calls.DirectSystemCalls","vol3 -f memory.dmp windows.malware.indirect_system_calls.IndirectSystemCalls"],
    iocs:["Nonstandard syscall stubs or modified code may indicate tampering; compare known-good versions","Direct syscall instructions in user-mode code","Indirect syscall trampolines — advanced EDR evasion"],
    src:"None — memory only"},
   {art:"ETW patch detection",desc:"Detects Event Tracing for Windows patching by malware",cat:"Injection",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.etwpatch.EtwPatch"],
+   cmds:["vol3 -f memory.dmp windows.etwpatch.EtwPatch"],
    iocs:["ETW patched to blind security tooling","NtTraceEvent/EtwEventWrite patched with ret instruction","Common in advanced C2 frameworks and ransomware"],
    src:"None — memory only"},
   // ── KERNEL ──
   {art:"SSDT hooks",desc:"System Service Descriptor Table — kernel-mode hook detection",cat:"Kernel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.ssdt.SSDT"],
+   cmds:["vol3 -f memory.dmp windows.ssdt.SSDT"],
    iocs:["SSDT entries outside ntoskrnl.exe or win32k.sys","Hooks on NtOpenProcess, NtReadVirtualMemory, NtQuerySystemInformation","SSDT address anomalies require module and OS-version validation before rootkit conclusions"],
    src:"None — memory only"},
   {art:"Kernel callbacks",desc:"Registered kernel notification routines",cat:"Kernel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.callbacks.Callbacks"],
+   cmds:["vol3 -f memory.dmp windows.callbacks.Callbacks"],
    iocs:["Callbacks from unsigned or unknown driver","Process/image load callbacks outside known EDR drivers","Thread creation callbacks used for injection monitoring"],
    src:"None — memory only"},
   // ── NETWORK ──
   {art:"Active TCP connections (netstat)",desc:"Enumerates recoverable network structures; not a live network traffic capture",cat:"Network",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.netstat.NetStat"],
+   cmds:["vol3 -f memory.dmp windows.netstat.NetStat"],
    iocs:["Established connections from processes with no network role","Non-browser HTTPS traffic is common; investigate destination, owner and context","Internal recon connections (445, 3389, 135)","A single RAM snapshot cannot establish a beaconing interval; use time-series network logs"],
    src:"Sysmon Event ID 3, firewall logs"},
   {art:"Network pool scan (netscan)",desc:"Pool scan may find active, closed or stale network endpoint objects",cat:"Network",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.netscan.NetScan"],
+   cmds:["vol3 -f memory.dmp windows.netscan.NetScan"],
    iocs:["Recently closed C2 connections still in pool","UDP listeners in unexpected processes","Connections missing from netstat (partial rootkit hiding)","Short-lived exfil burst connections"],
    src:"Firewall/proxy logs (for historical)"},
   {art:"DNS cache fragments",desc:"Potential DNS-related strings in DNS Client service memory; not a reliable complete DNS cache",cat:"Network",quality:"Partial",
-   cmds:["# 1. Identify the PID hosting the Dnscache service (not every svchost.exe hosts it)","vol.py -f memory.dmp windows.svclist.SvcList","# 2. Replace <DNS_CLIENT_PID> with the PID identified above","vol.py -o ./dns_pages/ -f memory.dmp windows.memmap.Memmap --pid <DNS_CLIENT_PID> --dump","# 3. Inspect extracted pages for candidate strings; filenames vary","strings -el ./dns_pages/* | grep -Ei '[a-z0-9-]+\\.[a-z]{2,}' | sort -u > domains.txt"],
+   cmds:["# 1. Identify the PID hosting the Dnscache service (not every svchost.exe hosts it)","vol3 -f memory.dmp windows.svclist.SvcList","# 2. Replace <DNS_CLIENT_PID> with the PID identified above","vol3 -o ./dns_pages/ -f memory.dmp windows.memmap.Memmap --pid <DNS_CLIENT_PID> --dump","# 3. Inspect extracted pages for candidate strings; filenames vary","strings -el ./dns_pages/* | grep -Ei '[a-z0-9-]+\\.[a-z]{2,}' | sort -u > domains.txt"],
    iocs:["DGA-pattern domain names (needs validation)","Possible DNS-related C2 domains — corroborate with DNS logs","High-entropy subdomain strings — not proof of beaconing"],
    src:"ipconfig /displaydns (live), DNS server logs"},
   // ── REGISTRY ──
   {art:"Registry hive list",desc:"All registry hives currently mapped in memory",cat:"Registry",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.registry.hivelist.HiveList","vol.py -f memory.dmp windows.registry.hivescan.HiveScan"],
+   cmds:["vol3 -f memory.dmp windows.registry.hivelist.HiveList","vol3 -f memory.dmp windows.registry.hivescan.HiveScan"],
    iocs:["Unexpected hive paths outside System32 or user profiles","Extra SAM or SECURITY hives","Hive loaded from temp or suspicious path"],
    src:"Disk hives (offline)"},
   {art:"Registry key inspection",desc:"Read specific keys from in-memory hives",cat:"Registry",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.registry.printkey.PrintKey --key \"SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\"","vol.py -f memory.dmp windows.registry.printkey.PrintKey --key \"SYSTEM\\\\CurrentControlSet\\\\Services\"","vol.py -f memory.dmp windows.registry.printkey.PrintKey --key \"SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\UserAssist\""],
+   cmds:["vol3 -f memory.dmp windows.registry.printkey.PrintKey --key \"SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\"","vol3 -f memory.dmp windows.registry.printkey.PrintKey --key \"SYSTEM\\\\CurrentControlSet\\\\Services\"","vol3 -f memory.dmp windows.registry.printkey.PrintKey --key \"SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\UserAssist\""],
    iocs:["Persistence keys pointing to temp/appdata paths","Encoded command lines in key values","Deleted-on-disk binaries still in memory hive","Keys modified during attack window"],
    src:"Disk hives (more complete — memory may have deleted keys disk does not)"},
   {art:"UserAssist (execution history)",desc:"GUI program execution history with timestamps and run counts",cat:"Registry",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.registry.userassist.UserAssist"],
+   cmds:["vol3 -f memory.dmp windows.registry.userassist.UserAssist"],
    iocs:["Execution of dropped attack tools","Access to staging or exfil directories","Execution timeline gaps vs process analysis"],
    src:"NTUSER.DAT hive on disk"},
   {art:"ShimCache (AppCompat)",desc:"Reads Shimcache from ahcache.sys AVL tree in memory",cat:"Registry",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.shimcachemem.ShimcacheMem"],
+   cmds:["vol3 -f memory.dmp windows.shimcachemem.ShimcacheMem"],
    iocs:["Execution of subsequently deleted files","Lateral movement tools (psexec, mimikatz variants)","Timestomped binary entries"],
    src:"SYSTEM hive AppCompatCache key (disk — better for full history). NOTE: shimcachemem reads from the live ahcache.sys kernel AVL tree, not the registry key — entries here may not yet be flushed to disk, making it MORE current than the on-disk artefact for recently executed binaries"},
   {art:"Amcache",desc:"Application and file-inventory metadata in Amcache; presence alone does not establish execution",cat:"Registry",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.registry.amcache.Amcache"],
+   cmds:["vol3 -f memory.dmp windows.registry.amcache.Amcache"],
    iocs:["SHA-1 references from Amcache are leads for reputation checks; Amcache entries alone do not prove execution","Historical file/application metadata, possibly for files no longer on disk; execution requires corroboration","Timestamps of first execution"],
    src:"C:\\Windows\\AppCompat\\Programs\\Amcache.hve (disk)"},
   {art:"Scheduled tasks",desc:"Decodes scheduled task info from registry in memory",cat:"Registry",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.registry.scheduled_tasks.ScheduledTasks"],
+   cmds:["vol3 -f memory.dmp windows.registry.scheduled_tasks.ScheduledTasks"],
    iocs:["Tasks executing from temp or appdata paths","Tasks with encoded command lines","Recently created tasks during attack window","Tasks running as SYSTEM with unusual actions"],
    src:"C:\\Windows\\System32\\Tasks (disk), Event ID 4698"},
   {art:"Registry certificates",desc:"Certificates in registry Certificate Store",cat:"Registry",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.registry.certificates.Certificates"],
+   cmds:["vol3 -f memory.dmp windows.registry.certificates.Certificates"],
    iocs:["Rogue root CA certificates installed for HTTPS interception","Code signing certificates used by malware","Certificates installed during attack window"],
    src:"certmgr.msc, HKLM\\SOFTWARE\\Microsoft\\SystemCertificates"},
   // ── PERSISTENCE ──
   {art:"Service scan (svcscan + svcdiff)",desc:"Service object scans and list traversal can reveal discrepancies; some results may be stale",cat:"Persistence",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.svcscan.SvcScan","vol.py -f memory.dmp windows.svclist.SvcList","vol.py -f memory.dmp windows.malware.svcdiff.SvcDiff"],
+   cmds:["vol3 -f memory.dmp windows.svcscan.SvcScan","vol3 -f memory.dmp windows.svclist.SvcList","vol3 -f memory.dmp windows.malware.svcdiff.SvcDiff"],
    iocs:["Service scan/list discrepancies may involve stale objects; verify before attributing a rootkit","Services with binary paths in temp/appdata","Random or single-character service names","Driver services from non-standard locations"],
    src:"Event ID 7045, SYSTEM hive CurrentControlSet\\Services"},
   // ── CREDENTIALS ──
   {art:"NTLM hashes (hashdump)",desc:"Local account NT hashes derived from recovered SAM and SYSTEM registry hives",cat:"Credentials",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.registry.hashdump.Hashdump"],
+   cmds:["vol3 -f memory.dmp windows.registry.hashdump.Hashdump"],
    iocs:["Hash reuse across multiple accounts","Well-known default/weak password hashes","Admin account hashes for pass-the-hash lateral movement"],
    src:"SAM hive + SYSTEM hive (offline cracking via hashcat/john)"},
   {art:"LSA / cached domain credentials",desc:"LSA secrets and cached domain credentials ($DCC2)",cat:"Credentials",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.registry.lsadump.Lsadump","vol.py -f memory.dmp windows.registry.cachedump.Cachedump"],
+   cmds:["vol3 -f memory.dmp windows.registry.lsadump.Lsadump","vol3 -f memory.dmp windows.registry.cachedump.Cachedump"],
    iocs:["Service account passwords in LSA secrets","$DCC2 hashes for offline cracking","Auto-logon credentials stored in LSA","DPAPI machine keys in LSA secrets"],
    src:"SECURITY hive (encrypted on disk — requires SYSTEM key)"},
   {art:"Kerberos tickets (LSASS dump)",desc:"Potentially recoverable Kerberos ticket artifacts; requires compatible acquisition and parser",cat:"Credentials",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.pslist.PsList | grep lsass","vol.py -o ./lsass/ -f memory.dmp windows.memmap.Memmap --dump --pid <LSASS_PID>","# Raw process-address-space output is NOT a Mimikatz-compatible Windows minidump"],
+   cmds:["vol3 -f memory.dmp windows.pslist.PsList | grep lsass","vol3 -o ./lsass/ -f memory.dmp windows.memmap.Memmap --dump --pid <LSASS_PID>","# Raw process-address-space output is NOT a Mimikatz-compatible Windows minidump"],
    iocs:["Unusually long TGT lifetime can warrant investigation; not proof of a Golden Ticket, non-standard encryption","Silver ticket — service ticket with no TGT","Tickets for accounts not currently logged on","Forged PAC data"],
    src:"None — memory only (tickets expire and cannot be reconstructed)"},
   {art:"Plaintext credentials (LSASS)",desc:"Potential credential material in LSASS memory; availability depends on configuration and sessions",cat:"Credentials",quality:"Excellent",
-   cmds:["vol.py -o ./lsass/ -f memory.dmp windows.memmap.Memmap --dump --pid <LSASS_PID>","# Raw process-address-space output is NOT a Mimikatz-compatible Windows minidump"],
+   cmds:["vol3 -o ./lsass/ -f memory.dmp windows.memmap.Memmap --dump --pid <LSASS_PID>","# Raw process-address-space output is NOT a Mimikatz-compatible Windows minidump"],
    iocs:["Domain admin credentials in LSASS memory","Service account passwords","WDigest enabled (UseLogonCredential=1) = guaranteed cleartext"],
    src:"None — memory only"},
   {art:"Process SIDs",desc:"SIDs associated with each process — spot privilege escalation",cat:"Credentials",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.getsids.GetSIDs","vol.py -f memory.dmp windows.getsids.GetSIDs --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.getsids.GetSIDs","vol3 -f memory.dmp windows.getsids.GetSIDs --pid <PID>"],
    iocs:["Non-admin process carrying SYSTEM SID (S-1-5-18)","Unexpected high-privilege SIDs in user processes","Service SIDs in interactive session processes"],
    src:"None — memory only"},
   {art:"DPAPI master keys",desc:"Potential DPAPI-related secret material in memory; reconstruction requires appropriate tools and context",cat:"Credentials",quality:"Good",
-   cmds:["vol.py -o ./lsass/ -f memory.dmp windows.memmap.Memmap --dump --pid <LSASS_PID>","# strings on dump | grep -i dpapi"],
+   cmds:["vol3 -o ./lsass/ -f memory.dmp windows.memmap.Memmap --dump --pid <LSASS_PID>","# strings on dump | grep -i dpapi"],
    iocs:["Keys enabling browser credential decryption offline","Keys for RDP saved credential blobs","DPAPI blob exfiltration to decrypt offline"],
    src:"AppData\\Roaming\\Microsoft\\Protect (disk — encrypted)"},
   {art:"Browser credentials in memory",desc:"Possible decrypted browser credential fragments in process memory; not guaranteed",cat:"Credentials",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.memmap.Memmap --dump --pid <BROWSER_PID>","# strings pid.dmp | grep -iE 'password|passwd|login'"],
+   cmds:["vol3 -f memory.dmp windows.memmap.Memmap --dump --pid <BROWSER_PID>","# strings pid.dmp | grep -iE 'password|passwd|login'"],
    iocs:["Corporate SSO credentials in plaintext","Email and cloud service passwords","VPN and remote access credentials"],
    src:"Browser SQLite Login Data (DPAPI-encrypted on disk)"},
   {art:"Skeleton Key detection",desc:"Detects Skeleton Key malware patching LSASS authentication",cat:"Credentials",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.malware.skeleton_key_check.Skeleton_Key_Check"],
+   cmds:["vol3 -f memory.dmp windows.malware.skeleton_key_check.Skeleton_Key_Check"],
    iocs:["LSASS memory patched to accept a master password","Skeleton Key allows any password for domain auth","Indicator of full domain compromise"],
    src:"None — memory only"},
   // ── USER ACTIVITY ──
   {art:"Clipboard contents",desc:"Potential clipboard-related data in process memory; attribution is difficult without context",cat:"User Activity",quality:"Excellent",
-   cmds:["# No native clipboard plugin in Vol3 — dump the owning process","vol.py -o ./clip_dump/ -f memory.dmp windows.memmap.Memmap --dump --pid <PID>","# strings -el clip_dump/*.dmp | grep -iE '.{8,}' > clipboard_strings.txt"],
+   cmds:["# No native clipboard plugin in Vol3 — dump the owning process","vol3 -o ./clip_dump/ -f memory.dmp windows.memmap.Memmap --dump --pid <PID>","# strings -el clip_dump/*.dmp | grep -iE '.{8,}' > clipboard_strings.txt"],
    iocs:["Copied credentials or API keys","Staged exfiltration data","Commands being prepared for execution","Internal IP ranges or hostnames"],
    src:"None — memory only"},
   {art:"Console history (cmd.exe)",desc:"Recoverable console buffers may include some commands, not necessarily complete history",cat:"User Activity",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.consoles.Consoles","vol.py -f memory.dmp windows.cmdscan.CmdScan"],
+   cmds:["vol3 -f memory.dmp windows.consoles.Consoles","vol3 -f memory.dmp windows.cmdscan.CmdScan"],
    iocs:["Attacker recon (net user, whoami, ipconfig, systeminfo)","Lateral movement commands (net use, wmic, psexec)","Credential harvesting commands","Data staging and exfil commands"],
    src:"None — memory only (console buffer is volatile)"},
   {art:"Active sessions / logons",desc:"Logged-in users and session metadata",cat:"User Activity",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.sessions.Sessions","vol.py -f memory.dmp windows.privileges.Privs --pid <PID>","vol.py -f memory.dmp windows.getsids.GetSIDs --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.sessions.Sessions","vol3 -f memory.dmp windows.privileges.Privs --pid <PID>","vol3 -f memory.dmp windows.getsids.GetSIDs --pid <PID>"],
    iocs:["Unexpected interactive sessions","Service accounts with interactive logon type","Multiple simultaneous sessions suggesting hijacking"],
    src:"Event ID 4624/4634, qwinsta (live)"},
   {art:"PowerShell history in memory",desc:"Potential PowerShell command strings/history in process memory; completeness is not guaranteed",cat:"User Activity",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.memmap.Memmap --dump --pid <POWERSHELL_PID>","# strings pid.dmp | grep -iE 'invoke|iex|bypass|encoded|downloadstring'"],
+   cmds:["vol3 -f memory.dmp windows.memmap.Memmap --dump --pid <POWERSHELL_PID>","# strings pid.dmp | grep -iE 'invoke|iex|bypass|encoded|downloadstring'"],
    iocs:["Encoded commands (-enc, -EncodedCommand)","Download cradles (IEX, DownloadString, WebClient)","AMSI bypass attempts","Reflective loading patterns"],
    src:"PSReadLine ConsoleHost_history.txt, Event ID 4104"},
   {art:"Browser session artifacts",desc:"Potential browser session fragments and secrets in memory; content may be incomplete",cat:"Browser",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.memmap.Memmap --dump --pid <BROWSER_PID>","# strings pid.dmp | grep -iE 'https?://|session|cookie|bearer|password'"],
+   cmds:["vol3 -f memory.dmp windows.memmap.Memmap --dump --pid <BROWSER_PID>","# strings pid.dmp | grep -iE 'https?://|session|cookie|bearer|password'"],
    iocs:["C2 infrastructure URLs","Session tokens enabling account takeover","OAuth bearer tokens","Incognito activity — no disk trace for these"],
    src:"Browser SQLite history/cookies (disk — encrypted, no incognito)"},
   // ── KERNEL ──
   {art:"Kernel modules (modules/modscan)",desc:"Loaded kernel modules — diff to find hidden drivers",cat:"Kernel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.modules.Modules","vol.py -f memory.dmp windows.modscan.ModScan","vol.py -f memory.dmp windows.malware.drivermodule.DriverModule"],
+   cmds:["vol3 -f memory.dmp windows.modules.Modules","vol3 -f memory.dmp windows.modscan.ModScan","vol3 -f memory.dmp windows.malware.drivermodule.DriverModule"],
    iocs:["Driver scan/list discrepancies can indicate hidden or stale objects; investigate further","Driver loaded from temp or user-writable path","Unsigned driver in kernel space","Known rootkit driver filenames"],
    src:"Driver signing event logs, SYSTEM hive"},
   {art:"Driver scan (driverscan)",desc:"Pool scan for DRIVER_OBJECT structures",cat:"Kernel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.driverscan.DriverScan","vol.py -f memory.dmp windows.devicetree.DeviceTree","vol.py -f memory.dmp windows.driverirp.DriverIrp"],
+   cmds:["vol3 -f memory.dmp windows.driverscan.DriverScan","vol3 -f memory.dmp windows.devicetree.DeviceTree","vol3 -f memory.dmp windows.driverirp.DriverIrp"],
    iocs:["Driver objects in pool not in modules list","Unusual device names attached to known drivers","IRP hooks — handler addresses outside driver image"],
    src:"None — memory only"},
   {art:"Unloaded kernel modules",desc:"Recently unloaded driver history retained in kernel",cat:"Kernel",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.unloadedmodules.UnloadedModules"],
+   cmds:["vol3 -f memory.dmp windows.unloadedmodules.UnloadedModules"],
    iocs:["Malicious driver loaded then unloaded to cover tracks","Driver name present in unloaded list but not on disk","Timing of unload relative to attack window"],
    src:"None — memory only"},
   {art:"MBR scan (bootkit detection)",desc:"Scans available memory for possible MBR-like structures; results require validation",cat:"Kernel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.mbrscan.MBRScan"],
+   cmds:["vol3 -f memory.dmp windows.mbrscan.MBRScan"],
    iocs:["Modified MBR code — bootkit infection","Non-standard MBR not matching known Windows signatures","MBR modification during attack window"],
    src:"Raw disk image (compare against known-good MBR)"},
   {art:"DKOM artifacts",desc:"Direct Kernel Object Manipulation — object hiding detection",cat:"Kernel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.psscan.PsScan","vol.py -f memory.dmp windows.filescan.FileScan","vol.py -f memory.dmp windows.malware.svcdiff.SvcDiff"],
+   cmds:["vol3 -f memory.dmp windows.psscan.PsScan","vol3 -f memory.dmp windows.filescan.FileScan","vol3 -f memory.dmp windows.malware.svcdiff.SvcDiff"],
    iocs:["Objects in pool scan absent from list traversal","Manipulated _LIST_ENTRY FLINK/BLINK values","Inconsistent counts between scan and list methods"],
    src:"None — memory only"},
   // ── FILE SYSTEM ──
   {art:"Open file objects (filescan)",desc:"Scans for recoverable FILE_OBJECTs; results may include stale objects or miss unavailable memory",cat:"File System",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.filescan.FileScan","vol.py -f memory.dmp windows.handles.Handles --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.filescan.FileScan","vol3 -f memory.dmp windows.handles.Handles --pid <PID>"],
    iocs:["Suspicious paths open in legitimate processes","Staging directories with files open","Log files opened by non-logging process (log tampering)"],
    src:"MFT, filesystem timestamps"},
   {art:"Memory-cached files (dumpfiles)",desc:"Attempts recovery of cached file-backed pages; output may be partial or unavailable",cat:"File System",quality:"Partial",
-   cmds:["vol.py -o ./cached_files/ -f memory.dmp windows.dumpfiles.DumpFiles","vol.py -o ./out/ -f memory.dmp windows.dumpfiles.DumpFiles --virtaddr <VIRTUAL_ADDRESS>"],
+   cmds:["vol3 -o ./cached_files/ -f memory.dmp windows.dumpfiles.DumpFiles","vol3 -o ./out/ -f memory.dmp windows.dumpfiles.DumpFiles --virtaddr <VIRTUAL_ADDRESS>"],
    iocs:["Deleted malware still in page cache after execution","Exfiltrated documents still in memory","Malware config files cached from disk"],
    src:"Disk (if not deleted — memory cache may have deleted versions)"},
   {art:"MFT entries (mftscan)",desc:"MFT FILE records, ADS, and resident data in memory",cat:"File System",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.mftscan.MFTScan","vol.py -f memory.dmp windows.mftscan.ADS","vol.py -f memory.dmp windows.mftscan.ResidentData"],
+   cmds:["vol3 -f memory.dmp windows.mftscan.MFTScan","vol3 -f memory.dmp windows.mftscan.ADS","vol3 -f memory.dmp windows.mftscan.ResidentData"],
    iocs:["Metadata of recently created/modified/deleted files","Alternate Data Streams used for hiding payloads","Timestomped file entries","Files created during attack window"],
    src:"$MFT on disk (complete — memory is partial/cached only)"},
   // ── THREAT INTEL ──
   {art:"Unpacked malware samples",desc:"Packed malware decompressed in memory — cleaner than disk",cat:"Threat Intel",quality:"Excellent",
-   cmds:["vol.py -o ./unpacked/ -f memory.dmp windows.malfind.Malfind --dump","vol.py -o ./proc_dump/ -f memory.dmp windows.dumpfiles.DumpFiles --pid <PID>","vol.py -f memory.dmp windows.memmap.Memmap --dump --pid <PID>"],
+   cmds:["vol3 -o ./unpacked/ -f memory.dmp windows.malfind.Malfind --dump","vol3 -o ./proc_dump/ -f memory.dmp windows.dumpfiles.DumpFiles --pid <PID>","vol3 -f memory.dmp windows.memmap.Memmap --dump --pid <PID>"],
    iocs:["Unpacked PE ready for YARA/sandbox/reverse engineering","C2 config strings visible in plaintext post-unpack","Import table reveals full capability profile"],
    src:"Memory only — disk sample is packed/obfuscated"},
   {art:"YARA scan",desc:"Pattern match known malware signatures across dump",cat:"Threat Intel",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp yarascan.YaraScan --yara-file /opt/rules/malware.yar","vol.py -f memory.dmp windows.vadyarascan.VadYaraScan --pid <PID> --yara-file rules.yar"],
+   cmds:["vol3 -f memory.dmp yarascan.YaraScan --yara-file /opt/rules/malware.yar","vol3 -f memory.dmp windows.vadyarascan.VadYaraScan --pid <PID> --yara-file rules.yar"],
    iocs:["C2 framework signatures (Cobalt Strike, Sliver, Havoc, Brute Ratel)","Known ransomware patterns","Shellcode byte sequences","Credential dumper signatures (mimikatz, lsassy)"],
    src:"YARA can also scan disk — memory catches unpacked versions"},
   {art:"Timeliner (cross-plugin timeline)",desc:"Aggregates timestamps from supported plugins; completeness depends on available data",cat:"Threat Intel",quality:"Good",
-   cmds:["vol.py -f memory.dmp timeliner.Timeliner","vol.py -r json -f memory.dmp timeliner.Timeliner &gt; timeline.json"],
+   cmds:["vol3 -f memory.dmp timeliner.Timeliner","vol3 -r json -f memory.dmp timeliner.Timeliner &gt; timeline.json"],
    iocs:["Correlated timestamps across processes, files, registry, network","Attack timeline reconstruction from a single command","Chronological ordering of all memory artifacts"],
    src:"Complement with disk — plaso/log2timeline for full timeline"},
   {art:"Strings / IOC extraction",desc:"Extracts candidate string indicators; provenance and false positives must be checked",cat:"Threat Intel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.strings.Strings --strings-file strings.txt","# strings -el memory.dmp | grep -iE 'https?://|HKEY' > iocs.txt","# bulk_extractor -o bulk_out/ memory.dmp"],
+   cmds:["vol3 -f memory.dmp windows.strings.Strings --strings-file strings.txt","# strings -el memory.dmp | grep -iE 'https?://|HKEY' > iocs.txt","# bulk_extractor -o bulk_out/ memory.dmp"],
    iocs:["Hardcoded C2 IPs and domain names","Mutex name strings (family fingerprints)","File path staging locations","Registry key strings used for persistence"],
    src:"Disk artifacts, EDR telemetry — memory catches fileless variants"},
   {art:"Certutil download cache",desc:"LOLBin download evidence — cmdline + memory buffers",cat:"Threat Intel",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.cmdline.CmdLine | grep -i certutil","vol.py -f memory.dmp windows.memmap.Memmap --dump --pid <CERTUTIL_PID>","# strings pid.dmp | grep -iE 'http|urlcache|-split|-f'"],
+   cmds:["vol3 -f memory.dmp windows.cmdline.CmdLine | grep -i certutil","vol3 -f memory.dmp windows.memmap.Memmap --dump --pid <CERTUTIL_PID>","# strings pid.dmp | grep -iE 'http|urlcache|-split|-f'"],
    iocs:["Download URL in certutil command line","certutil -urlcache -split -f pattern","Downloaded payload content in process memory buffers"],
    src:"CryptnetUrlCache on disk (Content + MetaData directories)"},
 
   // ── CREDENTIALS (additional) ──
   {art:"Kerberos tickets (in-memory)",desc:"Potential ticket-cache evidence in memory; ticket forgery requires independent validation",cat:"Credentials",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.registry.lsadump.Lsadump",
+   cmds:["vol3 -f memory.dmp windows.registry.lsadump.Lsadump",
          "# Dump LSASS for offline mimikatz Kerberos extraction",
-         "vol.py -f memory.dmp windows.dumpfiles.DumpFiles --pid <LSASS_PID> -o ./lsass_dump/",
+         "vol3 -f memory.dmp windows.dumpfiles.DumpFiles --pid <LSASS_PID> -o ./lsass_dump/",
          "# mimikatz offline: sekurlsa::tickets /export"],
    iocs:["Ticket lifetime 10 years = Golden Ticket (full domain compromise)","Service ticket with no matching TGT = Silver Ticket","TGT for non-existent account","Ticket issued outside business hours or from unexpected host"],
    src:"Event ID 4768/4769 (Kerberos), DC security logs"},
   {art:"Browser saved passwords (memory)",desc:"Potential decrypted browser secrets in process memory; encryption, process and version dependent",cat:"Credentials",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.pslist.PsList | grep -iE 'chrome|msedge|firefox'",
-         "vol.py -f memory.dmp windows.memmap.Memmap --dump --pid <BROWSER_PID> -o ./browser_dump/",
+   cmds:["vol3 -f memory.dmp windows.pslist.PsList | grep -iE 'chrome|msedge|firefox'",
+         "vol3 -f memory.dmp windows.memmap.Memmap --dump --pid <BROWSER_PID> -o ./browser_dump/",
          "# strings -el browser_dump/*.dmp | grep -iE 'password|passwd|credential|bearer|token'"],
    iocs:["Cleartext credentials in browser heap — decrypted at runtime","OAuth bearer tokens","Session cookies enabling account takeover without credentials","Credentials for cloud services or internal apps"],
    src:"Browser Login Data SQLite (DPAPI-encrypted on disk — memory has decrypted version)"},
   {art:"TrueCrypt passphrase",desc:"Searches memory for TrueCrypt cached passphrases",cat:"Credentials",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.truecrypt.Passphrase"],
+   cmds:["vol3 -f memory.dmp windows.truecrypt.Passphrase"],
    iocs:["Passphrase for encrypted TrueCrypt/VeraCrypt volume","May reveal encryption key for suspect container","Cached after volume mount — persists in RAM until system restart"],
    src:"None — memory only (passphrase never written to disk)"},
 
   // ── PERSISTENCE (additional) ──
   {art:"Registry cell routine hook",desc:"Detects registry hives with a hooked GetCellRoutine — advanced rootkit technique",cat:"Persistence",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.registry.getcellroutine.GetCellRoutine"],
+   cmds:["vol3 -f memory.dmp windows.registry.getcellroutine.GetCellRoutine"],
    iocs:["GetCellRoutine handler outside ntoskrnl.exe","Rootkit intercepting all registry reads via hive hook","Used to hide persistence keys from enumeration tools"],
    src:"None — memory only"},
   {art:"Symlink scan",desc:"Scans for symbolic link objects — used by malware for privilege escalation and hiding",cat:"Persistence",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.symlinkscan.SymlinkScan"],
+   cmds:["vol3 -f memory.dmp windows.symlinkscan.SymlinkScan"],
    iocs:["Symlinks redirecting legitimate paths to attacker-controlled locations","Object namespace manipulation for privilege escalation","Unusual symlinks created during attack window"],
    src:"None — memory only"},
 
   // ── KERNEL (additional) ──
   {art:"Kernel timers (DPC)",desc:"Registered kernel timer callbacks — malware persistence via DPC routines",cat:"Kernel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.timers.Timers"],
+   cmds:["vol3 -f memory.dmp windows.timers.Timers"],
    iocs:["Timer callback address outside any known driver module","DPC routine in unallocated or suspicious memory region","Periodic timer with short interval = kernel-level beaconing or watchdog"],
    src:"None — memory only"},
   {art:"Orphaned kernel threads",desc:"Flags unusual kernel thread ownership; absence of an owner is not proof of injection",cat:"Kernel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.orphan_kernel_threads.Threads"],
+   cmds:["vol3 -f memory.dmp windows.orphan_kernel_threads.Threads"],
    iocs:["Thread still running after parent process terminated","Injected thread surviving process cleanup","Thread start address in non-module memory — kernel shellcode"],
    src:"None — memory only"},
   {art:"Suspended threads",desc:"Identifies suspended thread candidates; suspension alone is not malicious",cat:"Kernel",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.suspended_threads.SuspendedThreads"],
+   cmds:["vol3 -f memory.dmp windows.suspended_threads.SuspendedThreads"],
    iocs:["Thread suspended indefinitely — injection staging","Legitimate process with all threads suspended = process doppelgänging","Suspended thread with start address in injected memory"],
    src:"None — memory only"},
   {art:"Big page pool scan",desc:"Enumerates large pool allocations; anomalies require validation",cat:"Kernel",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.bigpools.BigPools"],
+   cmds:["vol3 -f memory.dmp windows.bigpools.BigPools"],
    iocs:["Large anonymous allocations not attributable to known drivers","Executable memory in large pool outside normal kernel ranges","Pool tags with unusual or random names in large allocations"],
    src:"None — memory only"},
   {art:"Window stations and desktops",desc:"Enumerates window stations and desktops; their presence does not prove hijacking",cat:"Kernel",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.windowstations.WindowStations",
-         "vol.py -f memory.dmp windows.desktops.Desktops",
-         "vol.py -f memory.dmp windows.deskscan.DeskScan",
-         "vol.py -f memory.dmp windows.windows.Windows"],
+   cmds:["vol3 -f memory.dmp windows.windowstations.WindowStations",
+         "vol3 -f memory.dmp windows.desktops.Desktops",
+         "vol3 -f memory.dmp windows.deskscan.DeskScan",
+         "vol3 -f memory.dmp windows.windows.Windows"],
    iocs:["Processes attached to unexpected Window Stations","Malware operating in Service-0 station (winlogon context)","Additional desktops created for covert activity","Process with GUI in hidden desktop"],
    src:"None — memory only"},
 
   // ── PROCESS (additional) ──
   {art:"PE version info",desc:"Extracts PE version metadata that can inform masquerading investigations",cat:"Process",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.verinfo.VerInfo",
-         "vol.py -f memory.dmp windows.verinfo.VerInfo --pid <PID>"],
+   cmds:["vol3 -f memory.dmp windows.verinfo.VerInfo",
+         "vol3 -f memory.dmp windows.verinfo.VerInfo --pid <PID>"],
    iocs:["Version info absent in PE claiming to be a Microsoft binary","Version strings inconsistent with stated product","Malware mimicking svchost.exe but with no Microsoft copyright","FileVersion mismatch between PE header and FileVersionInfo resource"],
    src:"PE file on disk (compare in-memory version with on-disk version)"},
   {art:"Job links",desc:"Enumerates job-object relationships; use context to interpret process grouping",cat:"Process",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.joblinks.JobLinks"],
+   cmds:["vol3 -f memory.dmp windows.joblinks.JobLinks"],
    iocs:["Process escaping from sandboxed Job Object","Malware adding itself to a Job to survive parent termination","Job object with unusual limits or permissions"],
    src:"None — memory only"},
   {art:"PE dump (pedump)",desc:"Dump PE file from a specific in-memory address — precise extraction for analysis",cat:"Threat Intel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.pedump.PEDump --pid <PID> --base <BASE_ADDRESS> -o ./pe_out/",
+   cmds:["vol3 -f memory.dmp windows.pedump.PEDump --pid <PID> --base <BASE_ADDRESS> -o ./pe_out/",
          "# Get base address from dlllist or vadinfo output first",
-         "vol.py -f memory.dmp windows.dlllist.DllList --pid <PID>"],
+         "vol3 -f memory.dmp windows.dlllist.DllList --pid <PID>"],
    iocs:["Precise extraction of injected PE at known base address","More accurate than malfind dumps for PE reconstruction","Use when malfind dump is incomplete or truncated"],
    src:"None — memory only (disk version may be packed/different)"},
   {art:"PE symbols",desc:"Exports and imports from in-memory PE files — capability profiling",cat:"Threat Intel",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.pe_symbols.PESymbols --pid <PID>",
-         "vol.py -f memory.dmp windows.pe_symbols.PESymbols --pid <PID> --module <module.dll>"],
+   cmds:["vol3 -f memory.dmp windows.pe_symbols.PESymbols --pid <PID>",
+         "vol3 -f memory.dmp windows.pe_symbols.PESymbols --pid <PID> --module <module.dll>"],
    iocs:["Imports of VirtualAlloc+WriteProcessMemory+CreateRemoteThread = injection capability","Exports suggesting C2 framework (beacon, implant, stager)","Missing standard imports for stated process type","Suspicious export names in injected DLL"],
    src:"Disk PE (compare — in-memory imports may differ if hooked or patched)"},
   {art:"Service SIDs (GetServiceSIDs)",desc:"Enumerates service SID information; SID presence alone does not prove account misuse",cat:"Persistence",quality:"Partial",
-   cmds:["vol.py -f memory.dmp windows.getservicesids.GetServiceSIDs"],
+   cmds:["vol3 -f memory.dmp windows.getservicesids.GetServiceSIDs"],
    iocs:["Service SID running under SYSTEM when expected to use NetworkService","Newly created service SID not in baseline","SID associated with a service name inconsistent with legitimate software"],
    src:"SYSTEM hive Services key, Event ID 7045"},
 
   // ── NETWORK (additional) ──
   {art:"Named pipe enumeration",desc:"Named-pipe objects may provide leads for IPC or remote tooling; names alone are not attribution",cat:"Network",quality:"Good",
-   cmds:["vol.py -f memory.dmp windows.handles.Handles --pid <PID>",
+   cmds:["vol3 -f memory.dmp windows.handles.Handles --pid <PID>",
          "# Filter handles output for pipe type",
-         "# vol.py -f memory.dmp windows.handles.Handles | grep -i pipe"],
+         "# vol3 -f memory.dmp windows.handles.Handles | grep -i pipe"],
    iocs:["Pipe names matching Cobalt Strike defaults (e.g. \\MSSE-*, \\postex_*, \\msagent_*)","PsExec pipe: \\PSEXESVC","Named pipe C2 channel instead of TCP — evades network monitoring","Unexpected pipe between two unrelated processes"],
    src:"Sysmon Event ID 17/18 (pipe created/connected), live pipelist.exe"},
 
   // ── THREAT INTEL (additional) ──
   {art:"Regex scan across dump",desc:"Regex searches available address spaces for candidate IOC strings; coverage depends on plugin and memory layers",cat:"Threat Intel",quality:"Good",
-   cmds:["vol.py -f memory.dmp regexscan.RegExScan --pattern '[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}'",
-         "vol.py -f memory.dmp windows.vadregexscan.VadRegExScan --pid <PID> --pattern 'https?://[^ ]+'",
+   cmds:["vol3 -f memory.dmp regexscan.RegExScan --pattern '[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}'",
+         "vol3 -f memory.dmp windows.vadregexscan.VadRegExScan --pid <PID> --pattern 'https?://[^ ]+'",
          "# Hunt for encoded PowerShell",
-         "vol.py -f memory.dmp windows.vadregexscan.VadRegExScan --pid <POWERSHELL_PID> --pattern '[A-Za-z0-9+/]{50,}={0,2}'"],
+         "vol3 -f memory.dmp windows.vadregexscan.VadRegExScan --pid <POWERSHELL_PID> --pattern '[A-Za-z0-9+/]{50,}={0,2}'"],
    iocs:["C2 IP addresses hardcoded in process memory","Encoded payloads (base64 blocks) in PowerShell heap","DGA domain patterns — high-entropy hostname strings","Registry key strings used for persistence"],
    src:"strings + grep (less precise — no PID attribution)"},
 ];
@@ -1346,7 +1346,10 @@ function switchOS(os) {
         <code class="cmd-comment"># Install Volatility 3 and all dependencies (no sudo needed after chown)</code>
         <code class="cmd-line">pip install -e &quot;.[full]&quot;</code>
         <code class="cmd-comment"># Verify installation</code>
-        <code class="cmd-line">python3 vol.py --version</code>
+        <code class="cmd-comment"># Temporary vol3 command for this session. Step 6 makes it permanent.</code>
+        <code class="cmd-line">VOL3_HOME="$PWD"
+vol3() { "$VOL3_HOME/venv/bin/python3" "$VOL3_HOME/vol.py" "$@"; }</code>
+        <code class="cmd-line">vol3 -h</code>
       </div>
       <div class="install-note">
         <strong>Alternative — pip install (no git clone):</strong><br>
@@ -1374,7 +1377,7 @@ function switchOS(os) {
         <div class="cmd-block-label">Option B — Automatic Windows PDB retrieval (recommended when online)</div>
         <code class="cmd-comment"># Vol3 can attempt to fetch the right symbol table automatically</code>
         <code class="cmd-comment"># when it identifies the image — requires internet access</code>
-        <code class="cmd-line">python3 vol.py -f memory.dmp windows.info</code>
+        <code class="cmd-line">vol3 -f memory.dmp windows.info</code>
         <code class="cmd-comment"># If auto-download fails, Vol3 will print the exact ISF URL to fetch manually</code>
       </div>
       <div class="install-note">
@@ -1421,47 +1424,47 @@ function switchOS(os) {
         <code class="cmd-comment"># Activate venv if not already active</code>
         <code class="cmd-line">source volatility3/venv/bin/activate</code>
         <code class="cmd-comment"># Run against a test image — should print OS info without errors</code>
-        <code class="cmd-line">python3 vol.py -f /path/to/memory.dmp windows.info</code>
+        <code class="cmd-line">vol3 -f /path/to/memory.dmp windows.info</code>
         <code class="cmd-comment"># List all available plugins</code>
-        <code class="cmd-line">python3 vol.py --help 2&gt;&amp;1 | grep windows\.</code>
+        <code class="cmd-line">vol3 --help 2&gt;&amp;1 | grep windows\.</code>
         <code class="cmd-comment"># Check YARA support is active</code>
-        <code class="cmd-line">python3 vol.py -f /path/to/memory.dmp yarascan.YaraScan --help</code>
+        <code class="cmd-line">vol3 -f /path/to/memory.dmp yarascan.YaraScan --help</code>
       </div>
     </div>
 
     <div class="install-section">
-      <div class="install-section-title">6 &mdash; Set up the <code style="font-size:13px;font-family:var(--mono)">vol</code> command (skip typing python3 every time)</div>
+      <div class="install-section-title">6 &mdash; Set up the <code style="font-size:13px;font-family:var(--mono)">vol3</code> command</div>
       <p class="install-p">Three options — pick whichever suits your workflow. The wrapper script is the most robust as it survives shell reloads and works across all terminals.</p>
       <div class="cmd-block">
         <div class="cmd-block-label">Option A — Shell alias (quick, per-session or persistent)</div>
         <code class="cmd-comment"># Add to ~/.bashrc or ~/.zshrc for persistence</code>
-        <code class="cmd-line">echo 'alias vol="source /opt/volatility3/venv/bin/activate && python3 /opt/volatility3/vol.py"' >> ~/.bashrc</code>
+        <code class="cmd-line">echo 'alias vol3="source /opt/volatility3/venv/bin/activate && python3 /opt/volatility3/vol.py"' >> ~/.bashrc</code>
         <code class="cmd-line">source ~/.bashrc</code>
         <code class="cmd-comment"># Now just run:</code>
-        <code class="cmd-line">vol -f memory.dmp windows.info</code>
+        <code class="cmd-line">vol3 -f memory.dmp windows.info</code>
       </div>
       <div class="cmd-block">
         <div class="cmd-block-label">Option B — Wrapper script in /usr/local/bin (recommended)</div>
         <code class="cmd-comment"># Create the wrapper script</code>
-        <code class="cmd-line">sudo tee /usr/local/bin/vol &gt; /dev/null &lt;&lt; 'EOF'
+        <code class="cmd-line">sudo tee /usr/local/bin/vol3 &gt; /dev/null &lt;&lt; 'EOF'
 #!/bin/bash
 source /opt/volatility3/venv/bin/activate
 exec python3 /opt/volatility3/vol.py "$@"
 EOF</code>
-        <code class="cmd-line">sudo chmod +x /usr/local/bin/vol</code>
+        <code class="cmd-line">sudo chmod +x /usr/local/bin/vol3</code>
         <code class="cmd-comment"># Verify it works from any directory</code>
-        <code class="cmd-line">vol --version</code>
-        <code class="cmd-line">vol -f /path/to/memory.dmp windows.info</code>
+        <code class="cmd-line">vol3 -h</code>
+        <code class="cmd-line">vol3 -f /path/to/memory.dmp windows.info</code>
       </div>
       <div class="cmd-block">
         <div class="cmd-block-label">Option C — Symlink (only works if venv is always active)</div>
         <code class="cmd-comment"># Only use this if you always activate the venv before working</code>
         <code class="cmd-line">sudo ln -s /opt/volatility3/venv/bin/python3 /usr/local/bin/vol-python</code>
         <code class="cmd-comment"># Then set alias to use the venv python directly</code>
-        <code class="cmd-line">echo 'alias vol="vol-python /opt/volatility3/vol.py"' >> ~/.bashrc</code>
+        <code class="cmd-line">echo 'alias vol3="vol-python /opt/volatility3/vol.py"' >> ~/.bashrc</code>
       </div>
       <div class="install-note">
-        <strong>Recommended:</strong> Option B (wrapper script) is the most reliable. It activates the venv automatically every time, works from any directory, survives terminal restarts, and does not require you to remember to run <code style="font-family:var(--mono);font-size:11px">source activate</code> first. After setting it up, all examples in this reference that show <code style="font-family:var(--mono);font-size:11px">python3 vol.py</code> can be run as just <code style="font-family:var(--mono);font-size:11px">vol</code>.
+        <strong>Recommended</strong> — Option B activates the virtual environment automatically. Open a new terminal to test the permanent vol3 command.
       </div>
     </div>
 
@@ -1502,7 +1505,10 @@ EOF</code>
         <code class="cmd-comment"># Install Volatility 3 and optional analysis dependencies in the active venv</code>
         <code class="cmd-line">pip install -e &quot;.[full]&quot;</code>
         <code class="cmd-comment"># Verify installation</code>
-        <code class="cmd-line">python vol.py --version</code>
+        <code class="cmd-comment"># Temporary vol3 command for this session. Step 6 makes it permanent.</code>
+        <code class="cmd-line">$env:VOL3_HOME = $PWD.Path
+function vol3 { &amp; "$env:VOL3_HOME\venv\Scripts\python.exe" "$env:VOL3_HOME\vol.py" @args }</code>
+        <code class="cmd-line">vol3 -h</code>
       </div>
       <div class="install-note">
         <strong>If pip install fails on Windows:</strong> Some dependencies (particularly <code style="font-family:var(--mono);font-size:11px">pycryptodome</code>) need a C compiler. Install the <strong>Microsoft C++ Build Tools</strong> from the Visual Studio installer (select &ldquo;Desktop development with C++&rdquo; workload), then retry <code style="font-family:var(--mono);font-size:11px">pip install -e &quot;.[full]&quot;</code>.
@@ -1525,9 +1531,9 @@ EOF</code>
       <div class="cmd-block">
         <div class="cmd-block-label">Custom symbol path using the official -s option</div>
         <code class="cmd-comment"># Supply an additional symbol directory (PowerShell)</code>
-        <code class="cmd-line">python vol.py -s C:\symbols -f C:\cases\memory.dmp windows.info</code>
+        <code class="cmd-line">vol3 -s C:\symbols -f C:\cases\memory.dmp windows.info</code>
         <code class="cmd-comment"># For another directory, change the path after -s</code>
-        <code class="cmd-line">python vol.py -s D:\forensics\symbols -f C:\cases\memory.dmp windows.info</code>
+        <code class="cmd-line">vol3 -s D:\forensics\symbols -f C:\cases\memory.dmp windows.info</code>
       </div>
       <div class="install-note">
         <strong>Where to put symbol files:</strong> Place extracted <code style="font-family:var(--mono);font-size:11px">.json.xz</code> files in <code style="font-family:var(--mono);font-size:11px">volatility3\volatility3\symbols\windows\</code>. Vol3 will scan this directory recursively at runtime. Kernel translation failures can also reflect unsupported/partial capture formats or acquisition issues; inspect the precise automagic error before diagnosing missing symbols.
@@ -1567,38 +1573,38 @@ EOF</code>
         <code class="cmd-comment"># Activate venv first</code>
         <code class="cmd-line">&#46;\venv\Scripts\Activate.ps1</code>
         <code class="cmd-comment"># Run against a test image — should print OS info</code>
-        <code class="cmd-line">python vol.py -f C:\cases\memory.dmp windows.info</code>
+        <code class="cmd-line">vol3 -f C:\cases\memory.dmp windows.info</code>
         <code class="cmd-comment"># List available windows plugins</code>
-        <code class="cmd-line">python vol.py --help 2&gt;&amp;1 | Select-String &quot;windows\.&quot;</code>
+        <code class="cmd-line">vol3 --help 2&gt;&amp;1 | Select-String &quot;windows\.&quot;</code>
         <code class="cmd-comment"># Test YARA support</code>
-        <code class="cmd-line">python vol.py -f C:\cases\memory.dmp yarascan.YaraScan --help</code>
+        <code class="cmd-line">vol3 -f C:\cases\memory.dmp yarascan.YaraScan --help</code>
       </div>
     </div>
 
     <div class="install-section">
-      <div class="install-section-title">6 &mdash; Set up the <code style="font-size:13px;font-family:var(--mono)">vol</code> command on Windows</div>
-      <p class="install-p">On Windows you can create a batch file wrapper so you can type <code style="font-family:var(--mono);font-size:12px">vol</code> from any directory instead of specifying the full python path each time.</p>
+      <div class="install-section-title">6 &mdash; Set up the <code style="font-size:13px;font-family:var(--mono)">vol3</code> command on Windows</div>
+      <p class="install-p">On Windows you can create a batch file wrapper so you can type <code style="font-family:var(--mono);font-size:12px">vol3</code> from any directory instead of specifying the full python path each time.</p>
       <div class="cmd-block">
         <div class="cmd-block-label">Option A — Batch file wrapper (PowerShell / cmd)</div>
-        <code class="cmd-comment"># Create a vol.bat in a folder already on your PATH (e.g. C:\Windows\System32 or C:	ools)</code>
+        <code class="cmd-comment"># Create vol3.bat in a folder on your PATH. Writing to System32 requires administrator rights.</code>
         <code class="cmd-comment"># Run this in PowerShell as Administrator:</code>
         <code class="cmd-line">$bat = @'
 @echo off
 call C:\opt\volatility3\venv\Scripts\activate.bat
 python C:\opt\volatility3\vol.py %*
 '@
-$bat | Set-Content "C:\Windows\System32\vol.bat"</code>
+$bat | Set-Content "C:\Windows\System32\vol3.bat"</code>
         <code class="cmd-comment"># Now from any cmd or PowerShell window:</code>
-        <code class="cmd-line">vol -f C:\cases\memory.dmp windows.info</code>
+        <code class="cmd-line">vol3 -f C:\cases\memory.dmp windows.info</code>
       </div>
       <div class="cmd-block">
         <div class="cmd-block-label">Option B — PowerShell alias (persistent via profile)</div>
         <code class="cmd-comment"># Add a persistent function to your PowerShell profile</code>
-        <code class="cmd-line">Add-Content $PROFILE 'function vol { & "C:\opt\volatility3\venv\Scripts\python.exe" "C:\opt\volatility3\vol.py" @args }'</code>
+        <code class="cmd-line">Add-Content $PROFILE 'function vol3 { & "C:\opt\volatility3\venv\Scripts\python.exe" "C:\opt\volatility3\vol.py" @args }'</code>
         <code class="cmd-comment"># Reload profile</code>
         <code class="cmd-line">. $PROFILE</code>
         <code class="cmd-comment"># Now just run:</code>
-        <code class="cmd-line">vol -f C:\cases\memory.dmp windows.pslist.PsList</code>
+        <code class="cmd-line">vol3 -f C:\cases\memory.dmp windows.pslist.PsList</code>
       </div>
       <div class="install-note">
         <strong>Note:</strong> Adjust the paths (<code style="font-family:var(--mono);font-size:11px">C:\opt\volatility3</code>) to wherever you cloned Volatility. Option B (PowerShell function) is cleaner for PowerShell-only workflows; Option A (batch file) works in both cmd and PowerShell.
