@@ -429,11 +429,12 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
         <div class="cmd-block">
           <div class="cmd-block-label">Injection detection</div>
           <code class="cmd-comment"># Find RWX memory not backed by a file — primary injection detection</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.malware.malfind.Malfind</code>
+          <code class="cmd-comment"># Volatility 3 v2.8.0 syntax. If help lists windows.malware.malfind.Malfind, use that name instead.</code>
+      <code class="cmd-line">vol.py -f memory.dmp windows.malfind.Malfind</code>
           <code class="cmd-comment"># Scoped to one process</code>
-          <code class="cmd-line">vol.py -f memory.dmp windows.malware.malfind.Malfind --pid &lt;PID&gt;</code>
+          <code class="cmd-line">vol.py -f memory.dmp windows.malfind.Malfind --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># Dump all flagged regions for YARA/sandbox/reverse engineering</code>
-          <code class="cmd-line">vol.py -o ./malfind_dumps/ -f memory.dmp windows.malware.malfind.Malfind --dump</code>
+          <code class="cmd-line">vol.py -o ./malfind_dumps/ -f memory.dmp windows.malfind.Malfind --dump</code>
           <code class="cmd-comment"># Direct hollowing detection</code>
           <code class="cmd-line">vol.py -f memory.dmp windows.malware.hollowprocesses.HollowProcesses</code>
           <code class="cmd-comment"># Full VAD tree — complete virtual memory map for a process</code>
@@ -587,7 +588,7 @@ td { padding: 8px 12px; vertical-align: top; line-height: 1.5; }
           <code class="cmd-comment"># Extract recoverable mapped process pages (not a standard Windows minidump)</code>
           <code class="cmd-line">vol.py -f memory.dmp windows.memmap.Memmap --dump --pid &lt;PID&gt;</code>
           <code class="cmd-comment"># Dump malfind-flagged regions — unpacked malware, shellcode</code>
-          <code class="cmd-line">vol.py -o ./injected/ -f memory.dmp windows.malware.malfind.Malfind --dump</code>
+          <code class="cmd-line">vol.py -o ./injected/ -f memory.dmp windows.malfind.Malfind --dump</code>
           <code class="cmd-comment"># Scan entire image with YARA ruleset (Elastic, Signature-Base, custom)</code>
           <code class="cmd-line">vol.py -f memory.dmp yarascan.YaraScan --yara-file /opt/rules/malware.yar</code>
           <code class="cmd-comment"># File object scan — everything with an open file object in memory</code>
@@ -846,7 +847,7 @@ const DATA = [
    src:"None — memory only"},
   // ── INJECTION ──
   {art:"Code injection (malfind)",desc:"Private executable memory not backed by a file on disk",cat:"Injection",quality:"Excellent",
-   cmds:["vol.py -f memory.dmp windows.malware.malfind.Malfind","vol.py -f memory.dmp windows.malware.malfind.Malfind --pid <PID>","vol.py -o ./malfind_dumps/ -f memory.dmp windows.malware.malfind.Malfind --dump"],
+   cmds:["vol.py -f memory.dmp windows.malfind.Malfind","vol.py -f memory.dmp windows.malfind.Malfind --pid <PID>","vol.py -o ./malfind_dumps/ -f memory.dmp windows.malfind.Malfind --dump"],
    iocs:["MZ/PE header in private RWX region","Shellcode NOP sleds or int3 patterns","RWX memory absent from dlllist and vadinfo file backing","Process hollowing — private executable at module base address"],
    src:"None — memory only (irreplaceable)"},
   {art:"Process hollowing detection",desc:"Heuristic detection of possible process hollowing; requires validation",cat:"Injection",quality:"Excellent",
@@ -1027,7 +1028,7 @@ const DATA = [
    src:"$MFT on disk (complete — memory is partial/cached only)"},
   // ── THREAT INTEL ──
   {art:"Unpacked malware samples",desc:"Packed malware decompressed in memory — cleaner than disk",cat:"Threat Intel",quality:"Excellent",
-   cmds:["vol.py -o ./unpacked/ -f memory.dmp windows.malware.malfind.Malfind --dump","vol.py -o ./proc_dump/ -f memory.dmp windows.dumpfiles.DumpFiles --pid <PID>","vol.py -f memory.dmp windows.memmap.Memmap --dump --pid <PID>"],
+   cmds:["vol.py -o ./unpacked/ -f memory.dmp windows.malfind.Malfind --dump","vol.py -o ./proc_dump/ -f memory.dmp windows.dumpfiles.DumpFiles --pid <PID>","vol.py -f memory.dmp windows.memmap.Memmap --dump --pid <PID>"],
    iocs:["Unpacked PE ready for YARA/sandbox/reverse engineering","C2 config strings visible in plaintext post-unpack","Import table reveals full capability profile"],
    src:"Memory only — disk sample is packed/obfuscated"},
   {art:"YARA scan",desc:"Pattern match known malware signatures across dump",cat:"Threat Intel",quality:"Excellent",
@@ -1645,7 +1646,7 @@ $bat | Set-Content "C:\Windows\System32\vol.bat"</code>
           </tr>
           <tr>
             <td>Plugin not found / no such plugin</td>
-            <td>Using a deprecated or renamed plugin (e.g. windows.malfind → windows.malware.malfind, windows.hashdump → windows.registry.hashdump, connections/apihooks are Vol2 only)</td>
+            <td>Plugin names vary by version. For Malfind, use windows.malfind.Malfind on 2.8.0 or windows.malware.malfind.Malfind if listed by your version. Check with vol3 -h | findstr /i malfind on Windows.</td>
             <td>See the Vol3 equivalents documented throughout this reference — many Vol2 plugins were renamed or replaced</td>
           </tr>
         </tbody>
