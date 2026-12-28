@@ -1,5 +1,33 @@
 [
   {
+    "id": "opportunist-discord-clickfix",
+    "title": "Investigating a Fake Recruitment Attack: Discord Cache, ClickFix and Windows Forensics",
+    "date": "2026-12-29",
+    "tag": "Windows Forensics",
+    "readTime": 12,
+    "views": 0,
+    "private": false,
+    "excerpt": "Follow a fake recruitment conversation from cached Discord messages to a ClickFix execution chain, persistence artifacts and memory-based network evidence.",
+    "related": [
+      "iconcache-db-shared-folders-usb-evidence",
+      "cyberchef-powershell-base64-xor",
+      "wordpress-web-shell-sof-elk"
+    ],
+    "tags": [
+      "Discord",
+      "ClickFix",
+      "ChromeCacheView",
+      "RunMRU",
+      "PowerShell",
+      "Prefetch",
+      "Scheduled Tasks",
+      "SRUM",
+      "Volatility 3",
+      "Social Engineering"
+    ],
+    "labPlatform": "Hack The Box"
+  },
+  {
     "id": "wordpress-web-shell-sof-elk",
     "title": "Investigating a WordPress Web Shell Through Access Logs with SOF-ELK",
     "date": "2026-12-02",
