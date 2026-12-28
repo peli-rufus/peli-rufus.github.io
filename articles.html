@@ -241,7 +241,7 @@
       return;
     }
     try {
-      const res = await fetch('posts/index.json');
+      const res = await fetch('posts/index.json?' + Date.now());
       index = await res.json();
     } catch {
       index = [];
@@ -389,7 +389,7 @@
 
     // Fetch the .md file
     try {
-      const res  = await fetch(`posts/${id}.md`);
+      const res  = await fetch(`posts/${id}.md?${Date.now()}`);
       const raw  = await res.text();
       const { content } = parseFrontmatter(raw);
       const body = document.getElementById('post-body');
