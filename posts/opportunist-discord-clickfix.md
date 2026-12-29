@@ -25,7 +25,7 @@ In this walkthrough, we'll investigate **Opportunist**, a retired Hack The Box S
 
 Instead of jumping straight into the memory dump, we'll work backwards from the user's account of the incident. We'll recover the conversation from Discord's cache, find the suspicious browser visit, examine the Windows artifacts that follow it, and finish by correlating disk evidence with a process and network connection in memory.
 
-This is an educational lab, not a real customer engagement. Live-looking destinations and executable payload contents have been intentionally omitted or defanged. The selected screenshots are original lab observations. The recovered scripts and binaries were examined as evidence; readers should not execute them.
+This is an educational lab, not a real customer engagement. Live-looking destinations and executable payload contents are not provided as clickable links or runnable code. The selected screenshots are original lab observations. The recovered scripts and binaries were examined as evidence; readers should not execute them.
 
 ## 1. Where can we recover the conversation?
 
@@ -86,6 +86,10 @@ This gives us a lead, not proof of execution. A message can be delivered without
 
 The browser history contains entries for a domain resembling a Discord invitation site, with the page title **Discord - Verification Required**. The relevant recorded visit is at **07:17:25.533 on 29 November 2025**. The recovered messages and browsing activity therefore support the conclusion that the invitation was followed.
 
+![Browser history showing the verification page entries and visit timestamp.](/assets/img/opportunist-discord-clickfix/14-verification-page-history.png)
+
+*The highlighted browser history records show the verification page title and the recorded visit time of 07:17:25.533.*
+
 This is the point where the recruitment scheme becomes a **ClickFix** scenario. ClickFix relies on persuading the user to execute an untrusted command under a seemingly legitimate pretext, such as human verification or troubleshooting. Simply seeing a verification page in history does not prove that the user executed anything.
 
 So, if the page instructed someone to use the Windows Run dialog, which artifact could help us check whether a command was entered?
@@ -102,7 +106,11 @@ RunMRU records commands entered through the Windows Run dialog. At **07:17:38**,
 
 We can use [CyberChef](https://gchq.github.io/CyberChef/) offline to inspect Base64 text and interpret its UTF-16LE encoding, without executing the command. The decoded content showed a PowerShell download-and-execute operation referencing a Pastebin-hosted script. The second-stage script, as observed in the lab, was designed to retrieve an executable and write it under the user's temporary directory as `sysupdate.exe`.
 
-The command and script contents are not reproduced here. In a real investigation, we'd analyse a preserved copy in an isolated environment rather than retrieving live code from a suspicious destination.
+![Registry Explorer showing the RunMRU entry and CyberChef decoding the recovered PowerShell argument.](/assets/img/opportunist-discord-clickfix/15-runmru-cyberchef.png)
+
+*Registry Explorer shows the RunMRU last-write time and most recent entry; CyberChef shows how the encoded argument was decoded for analysis. The screenshot is historical lab evidence, not a command to run.*
+
+The command and script contents are not reproduced as runnable code here. In a real investigation, we'd analyse a preserved copy in an isolated environment rather than retrieving live code from a suspicious destination.
 
 At this point, the timing is compelling: the verification-page visit appears about 13 seconds before the RunMRU last write. But RunMRU is evidence of a command being entered, not independent proof that the payload executed successfully. We need evidence from the host to establish what happened next.
 
