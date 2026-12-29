@@ -57,6 +57,10 @@ A cache is not a complete server-side message history. We cannot assume it conta
 
 The exported responses contain message content, timestamps, channel and message IDs, and author information. Reading a raw JSON array makes the exchange difficult to follow, especially when the messages are stored newest first.
 
+![Raw Discord message JSON recovered from the cache and opened in Notepad.](/assets/img/opportunist-discord-clickfix/17-raw-message-json.png)
+
+*The raw JSON exposes the message content, timestamps, author and channel metadata, but it is difficult to read as a conversation.*
+
 To make this easier, I wrote a small PowerShell parser. It normalizes timestamps to UTC, puts the messages in chronological order, and produces a readable transcript alongside optional CSV metadata for later correlation.
 
 The tool is available as an open-source project: [Discord Message Parser](https://github.com/peli-rufus/discord-message-parser).
@@ -69,7 +73,13 @@ Here is how we can use it against one exported response:
 
 The script does not access Discord or acquire messages itself. It only formats the JSON we already recovered. This distinction matters: the transcript is derived evidence, so retain the original cache and JSON for validation.
 
-Let's see what the resulting transcript tells us. The following is a **sanitized reconstruction** of the exchange from the lab, with the invitation URL omitted:
+Let's see what the resulting transcript tells us.
+
+![Chronological transcript of the recruitment conversation produced by the parser.](/assets/img/opportunist-discord-clickfix/18-readable-transcript.png)
+
+*The original parser output shows the recruitment pretext developing into the verification request. The invitation address is historical lab evidence; do not visit it.*
+
+The following table summarizes the exchange from the lab, with the invitation URL omitted:
 
 | Timestamp (UTC) | Observation |
 | --- | --- |
