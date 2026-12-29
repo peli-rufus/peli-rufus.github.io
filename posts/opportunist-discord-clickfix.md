@@ -110,6 +110,10 @@ We can use [CyberChef](https://gchq.github.io/CyberChef/) offline to inspect Bas
 
 *Registry Explorer shows the RunMRU last-write time and most recent entry; CyberChef shows how the encoded argument was decoded for analysis. The screenshot is historical lab evidence, not a command to run.*
 
+![Recovered second-stage PowerShell script as captured in the original lab investigation.](/assets/img/opportunist-discord-clickfix/16-second-stage-script.png)
+
+*The historical screenshot shows the second-stage script referencing an executable saved as sysupdate.exe in the user's temporary directory. This gives us a filename to pivot on in the Prefetch evidence; the script alone does not prove the executable ran.*
+
 The command and script contents are not reproduced as runnable code here. In a real investigation, we'd analyse a preserved copy in an isolated environment rather than retrieving live code from a suspicious destination.
 
 At this point, the timing is compelling: the verification-page visit appears about 13 seconds before the RunMRU last write. But RunMRU is evidence of a command being entered, not independent proof that the payload executed successfully. We need evidence from the host to establish what happened next.
