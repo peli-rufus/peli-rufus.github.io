@@ -1,5 +1,29 @@
 [
   {
+    "id": "data-carving-foremost",
+    "title": "Beyond File Extensions: Data Carving and Binary Recovery in Digital Forensics",
+    "date": "2026-12-30",
+    "tag": "Disk Forensics",
+    "readTime": 9,
+    "views": 0,
+    "private": false,
+    "excerpt": "Delete a file from a controlled FAT image, carve its bytes with Foremost, verify the recovery and learn to identify extensionless binary artifacts.",
+    "related": [
+      "iconcache-db-shared-folders-usb-evidence",
+      "opportunist-discord-clickfix",
+      "cyberchef-aes-powershell-unpacking"
+    ],
+    "tags": [
+      "Data Carving",
+      "Foremost",
+      "File Signatures",
+      "FAT12",
+      "SHA-256",
+      "Static Analysis",
+      "CryptnetUrlCache"
+    ]
+  },
+  {
     "id": "opportunist-discord-clickfix",
     "title": "Investigating a Fake Recruitment Attack: Discord Cache, ClickFix and Windows Forensics",
     "date": "2026-12-29",
